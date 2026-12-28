@@ -4,10 +4,18 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function HeroSlider() {
+export default function HeroSlider({ data }) {
+  const infoTag = data?.infoTag || "Precision Engineering Since 2001 • Bengaluru";
+  const header1 = data?.header1 || "PRECISION MACHINING & ADVANCED";
+  const header2 = data?.header2 || "ENGINEERING SOLUTIONS";
+  const description =
+    data?.description ||
+    "Specializing in high-precision machined components, hydraulic gear pump end covers, and metallurgy conforming to global DIN, ASTM & JIS standards.";
+
   const heroRef = useRef(null);
   const stageRef = useRef(null);
   const helloPathRef = useRef(null);
@@ -165,7 +173,7 @@ export default function HeroSlider() {
             width={1920}
             height={1080}
           >
-            <source src="/preci-mac5/video/hero.mp4" type="video/mp4" />
+            <source src={withBasePath("/video/hero.mp4")} type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/65" />
         </div>
@@ -187,12 +195,12 @@ export default function HeroSlider() {
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
-              Precision Engineering Since 2001 • Bengaluru
+              {infoTag}
             </span>
 
             <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-[46px] font-bold uppercase tracking-tight leading-[1.15] text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.85)] mb-3 sm:mb-5 lg:mb-6">
               <span className="gsap-hero-line block lg:whitespace-nowrap">
-                {"PRECISION MACHINING & ADVANCED".split("").map((char, idx) => (
+                {header1.split("").map((char, idx) => (
                   <span
                     key={`l1-${idx}`}
                     className="gsap-wave-char inline-block"
@@ -203,7 +211,7 @@ export default function HeroSlider() {
                 ))}
               </span>
               <span className="gsap-hero-line block text-[#E87817]">
-                {"ENGINEERING SOLUTIONS".split("").map((char, idx) => (
+                {header2.split("").map((char, idx) => (
                   <span
                     key={`l2-${idx}`}
                     className="gsap-wave-char inline-block"
@@ -216,7 +224,7 @@ export default function HeroSlider() {
             </h1>
 
             <p className="gsap-hero-sub capitalize text-xs sm:text-sm md:text-[15px] lg:text-base text-gray-200 font-normal max-w-2xl lg:max-w-3xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] mb-5 sm:mb-7">
-              Specializing in high-precision machined components, hydraulic gear pump end covers, and metallurgy conforming to global DIN, ASTM &amp; JIS standards.
+              {description}
             </p>
 
             <div className="flex items-center justify-center">

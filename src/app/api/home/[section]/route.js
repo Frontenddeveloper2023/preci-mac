@@ -1,0 +1,102 @@
+import { NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import { HomeContent } from "../../../../../server/models/HomeContent";
+
+const ALLOWED_SECTIONS = [
+  "hero",
+  "about",
+  "capabilities",
+  "productsSection",
+  "strategicFocus",
+  "activitiesSection",
+  "customers",
+];
+
+function isValidSection(section) {
+  return ALLOWED_SECTIONS.includes(section);
+}
+
+export async function GET(_request, { params }) {
+  try {
+    const { section } = await params;
+    if (!isValidSection(section)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Invalid section "${section}". Allowed: ${ALLOWED_SECTIONS.join(", ")}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+
+    let doc = await HomeContent.findOne({ key: "home" });
+    if (!doc) {
+      doc = await HomeContent.create({ key: "home" });
+    }
+
+    return NextResponse.json({
+      success: true,
+      section,
+      data: doc[section] ?? {},
+    });
+  } catch (error) {
+    console.error("[GET /api/home/[section]] Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to load content right now. Please try again later." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(request, { params }) {
+  try {
+    const { section } = await params;
+    if (!isValidSection(section)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Invalid section "${section}". Allowed: ${ALLOWED_SECTIONS.join(", ")}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const payload = await request.json();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return NextResponse.json(
+        { success: false, message: "Request body must be a valid JSON object." },
+        { status: 400 }
+      );
+    }
+
+    // TODO: Add JWT verification here once /api/admin/login is created.
+    await connectDB();
+
+    const updates = {};
+    for (const [field, value] of Object.entries(payload)) {
+      updates[`${section}.${field}`] = value;
+    }
+
+    const updated = await HomeContent.findOneAndUpdate(
+      { key: "home" },
+      { $set: updates },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+
+    return NextResponse.json({
+      success: true,
+      message: `${section} updated successfully.`,
+      section,
+      data: updated[section],
+    });
+  } catch (error) {
+    console.error("[PUT /api/home/[section]] Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to save changes right now. Please try again later." },
+      { status: 500 }
+    );
+  }
+}
+

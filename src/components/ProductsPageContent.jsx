@@ -5,6 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,7 +71,7 @@ export default function ProductsPageContent() {
       {/* Page Hero Banner */}
       <section
         className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: "url('/preci-mac5/images/Milestones1.jpg')" }}
+        style={{ backgroundImage: `url('${withBasePath("/images/Milestones1.jpg")}')` }}
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -288,7 +289,7 @@ export default function AboutPageContent() {
             <div className="gsap-overview-left lg:col-span-5">
               <div className="relative h-[280px] sm:h-[380px] lg:h-full rounded-2xl overflow-hidden shadow-[0_14px_36px_rgba(0,0,0,0.08)]">
                 <img
-                  src="/preci-mac5/images/about.png"
+                  src={withBasePath("/images/about.png")}
                   alt="PRECI-MAC Engineering Enterprises"
                   loading="lazy"
                   className="w-full h-full lg:absolute lg:inset-0 object-cover"
@@ -464,7 +465,7 @@ export default function AboutPageContent() {
                 {/* GSAP Flip Dark Image Background */}
                 <div
                   className="gsap-cv-hover-bg pointer-events-none absolute inset-0 bg-cover bg-center opacity-0"
-                  style={{ backgroundImage: "url('/preci-mac5/images/flip.jpg')" }}
+                  style={{ backgroundImage: `url('${withBasePath("/images/flip.jpg")}')` }}
                   aria-hidden="true"
                 />
 
@@ -566,7 +567,7 @@ export default function AboutPageContent() {
               {/* Main Tall Oval Image */}
               <div className="gsap-qual-img absolute left-0 top-4 bottom-4 w-[62%] rounded-full overflow-hidden border-4 border-white shadow-xl">
                 <img
-                  src="/preci-mac5/images/about-last.jpg"
+                  src={withBasePath("/images/about-last.jpg")}
                   alt="Our Commitment to Quality - PRECI-MAC Engineering Enterprises"
                   loading="lazy"
                   className="w-full h-full object-cover"
@@ -575,7 +576,7 @@ export default function AboutPageContent() {
               {/* Top-Right Circle */}
               <div className="gsap-qual-img gsap-qual-float-1 absolute right-0 top-0 w-[44%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
                 <img
-                  src="/preci-mac5/images/c1.jpg"
+                  src={withBasePath("/images/c1.jpg")}
                   alt="Precision Machining"
                   loading="lazy"
                   className="w-full h-full object-cover"
@@ -584,7 +585,7 @@ export default function AboutPageContent() {
               {/* Bottom-Right Circle */}
               <div className="gsap-qual-img gsap-qual-float-2 absolute right-2 bottom-0 w-[42%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
                 <img
-                  src="/preci-mac5/images/c2.jpg"
+                  src={withBasePath("/images/c2.jpg")}
                   alt="Quality Inspection"
                   loading="lazy"
                   className="w-full h-full object-cover"

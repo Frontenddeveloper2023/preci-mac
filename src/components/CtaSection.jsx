@@ -3,23 +3,24 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const ROW_ONE = [
-  { id: 1, name: "Customer 1", src: "/preci-mac5/images/l1.png" },
-  { id: 2, name: "Customer 2", src: "/preci-mac5/images/l2.png" },
-  { id: 3, name: "Customer 3", src: "/preci-mac5/images/l3.png" },
-  { id: 4, name: "Customer 4", src: "/preci-mac5/images/l4.png" },
-  { id: 5, name: "Customer 5", src: "/preci-mac5/images/l5.jpg" },
+  { id: 1, name: "Customer 1", src: withBasePath("/images/l1.png") },
+  { id: 2, name: "Customer 2", src: withBasePath("/images/l2.png") },
+  { id: 3, name: "Customer 3", src: withBasePath("/images/l3.png") },
+  { id: 4, name: "Customer 4", src: withBasePath("/images/l4.png") },
+  { id: 5, name: "Customer 5", src: withBasePath("/images/l5.jpg") },
 ];
 
 const ROW_TWO = [
-  { id: 6, name: "Customer 6", src: "/preci-mac5/images/l6.jpg" },
-  { id: 7, name: "Customer 7", src: "/preci-mac5/images/l7.jpg" },
-  { id: 8, name: "Customer 8", src: "/preci-mac5/images/l8.jpg" },
-  { id: 9, name: "Customer 9", src: "/preci-mac5/images/l9.jpg" },
-  { id: 10, name: "Customer 10", src: "/preci-mac5/images/l10.jpg" },
+  { id: 6, name: "Customer 6", src: withBasePath("/images/l6.jpg") },
+  { id: 7, name: "Customer 7", src: withBasePath("/images/l7.jpg") },
+  { id: 8, name: "Customer 8", src: withBasePath("/images/l8.jpg") },
+  { id: 9, name: "Customer 9", src: withBasePath("/images/l9.jpg") },
+  { id: 10, name: "Customer 10", src: withBasePath("/images/l10.jpg") },
 ];
 
 export default function OurCustomersSection() {

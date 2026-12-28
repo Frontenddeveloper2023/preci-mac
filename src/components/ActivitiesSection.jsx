@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,7 +16,7 @@ const MILESTONES = [
     shortTitle: "CNC & Hydraulic Line",
     title: "Expansion of High-Precision CNC & Hydraulic Pump Manufacturing Line",
     desc: "Continuous technology upgrades in CNC and VMC precision machining cells, specialized tooling, and custom fixtures to manufacture complex hydraulic gear pump end covers and critical alloy components.",
-    image: "/preci-mac5/images/Milestones4.jpg",
+    image: withBasePath("/images/Milestones4.jpg"),
     alt: "High-Precision CNC Machining Infrastructure",
   },
   {
@@ -25,7 +26,7 @@ const MILESTONES = [
     shortTitle: "Exotic Alloys",
     title: "Production Advancements in Inconel, Monel, Titanium & Special Alloys",
     desc: "Expanding our material portfolio across aerospace and heavy industrial grades including Titanium, Inconel, Monel, and special alloy steels, delivering superior corrosion resistance and high-temperature performance.",
-    image: "/preci-mac5/images/Milestones1.jpg",
+    image: withBasePath("/images/Milestones1.jpg"),
     alt: "Exotic Alloys and Advanced Metallurgy Capabilities",
   },
   {
@@ -35,7 +36,7 @@ const MILESTONES = [
     shortTitle: "Export Excellence",
     title: "All India Certificate of Export Excellence Award & Global Footprint",
     desc: "Honored with the prestigious All India Certificate of Export Excellence Award for outstanding performance in the export of precision-machined engineering components, hydraulic pump assemblies, and high-integrity castings to demanding global markets.",
-    image: "/preci-mac5/images/Milestones2.jpg",
+    image: withBasePath("/images/Milestones2.jpg"),
     alt: "All India Certificate of Export Excellence Award",
   },
   {
@@ -45,7 +46,7 @@ const MILESTONES = [
     shortTitle: "Quality Assurance",
     title: "ISO 9001:2015 Quality Management System & Auditing Benchmarks",
     desc: "Maintaining total quality leadership through rigorous dimensional inspections, metallurgical testing, and continuous process improvements conforming to international standards ASTM, DIN, BIS, and JIS.",
-    image: "/preci-mac5/images/Milestones3.jpg",
+    image: withBasePath("/images/Milestones3.jpg"),
     alt: "ISO 9001:2015 Quality Assurance System",
   },
 ];
@@ -138,7 +139,7 @@ export default function ActivitiesSection() {
       {/* Background Image + Soft Light Glass Overlay */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <img
-          src="/preci-mac5/images/bg2.jpg"
+          src={withBasePath("/images/bg2.jpg")}
           alt=""
           className="w-full h-full object-cover"
         />

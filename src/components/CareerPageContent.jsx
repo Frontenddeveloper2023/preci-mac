@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -132,7 +133,7 @@ export default function CareerPageContent() {
       {/* Page Hero Banner */}
       <section
         className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: "url('/preci-mac5/images/Milestones4.jpg')" }}
+        style={{ backgroundImage: `url('${withBasePath("/images/Milestones4.jpg")}')` }}
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
@@ -186,7 +187,7 @@ export default function CareerPageContent() {
             <div className="lg:col-span-5">
               <div className="gsap-career-intro relative h-full min-h-[260px] rounded-2xl overflow-hidden border border-gray-200 bg-[#14171c] shadow-lg">
                 <img
-                  src="/preci-mac5/images/career.png"
+                  src={withBasePath("/images/career.png")}
                   alt="Engineering Excellence at PRECI-MAC Engineering Enterprises"
                   className="w-full h-full object-cover"
                 />

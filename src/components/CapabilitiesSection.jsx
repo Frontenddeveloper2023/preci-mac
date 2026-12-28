@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,55 +12,55 @@ const CAPABILITIES = [
     title: "Steel Castings",
     description:
       "High-strength industrial steel castings engineered for heavy-duty mechanical applications and demanding environments.",
-    image: "/preci-mac5/images/c1.jpg",
+    image: withBasePath("/images/c1.jpg"),
   },
   {
     title: "Investment Castings",
     description:
       "Precision investment castings delivering intricate geometries, smooth surface finishes, and tight dimensional tolerances.",
-    image: "/preci-mac5/images/c2.jpg",
+    image: withBasePath("/images/c2.jpg"),
   },
   {
     title: "Hot & Cold Forgings",
     description:
       "Durable forged components with superior grain structure and mechanical strength for automotive and industrial systems.",
-    image: "/preci-mac5/images/c3.jpg",
+    image: withBasePath("/images/c3.jpg"),
   },
   {
     title: "Gravity Die Castings",
     description:
       "Consistent, repeatable gravity die castings produced with custom moulds for reliable structural performance.",
-    image: "/preci-mac5/images/c4.jpg",
+    image: withBasePath("/images/c4.jpg"),
   },
   {
     title: "Aluminium & Special Alloys",
     description:
       "Lightweight, corrosion-resistant aluminium and special alloy parts crafted to exacting metallurgical standards.",
-    image: "/preci-mac5/images/c5.jpg",
+    image: withBasePath("/images/c5.jpg"),
   },
   {
     title: "Precision Machined Components",
     description:
       "CNC-turned and milled components manufactured to micron-level accuracy for global industrial OEMs.",
-    image: "/preci-mac5/images/c6.jpg",
+    image: withBasePath("/images/c6.jpg"),
   },
   {
     title: "Hydraulic Gear Pump Covers",
     description:
       "High-precision hydraulic gear pump end covers engineered for leak-free sealing and long service life.",
-    image: "/preci-mac5/images/c7.jpg",
+    image: withBasePath("/images/c7.jpg"),
   },
   {
     title: "Grey Iron Castings",
     description:
       "Vibration-damping grey iron castings offering excellent machinability and wear resistance.",
-    image: "/preci-mac5/images/c8.jpg",
+    image: withBasePath("/images/c8.jpg"),
   },
   {
     title: "SG Iron Castings",
     description:
       "Spheroidal graphite iron castings combining high tensile strength with superior ductility and impact resistance.",
-    image: "/preci-mac5/images/c1.jpg",
+    image: withBasePath("/images/c1.jpg"),
   },
 ];
 

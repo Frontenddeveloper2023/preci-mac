@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 import preciLogo from "../../public/preci-logo.png";
 import logoImg from "../../public/images/logo4.png";
 
@@ -237,8 +238,7 @@ export default function Navbar() {
               className="items-center flex gap-4 xl:gap-6 text-white relative box-border"
             >
               {NAV_ITEMS.map((item) => {
-                const targetHref =
-                  item.href === "/" ? "/preci-mac5/" : `/preci-mac5${item.href}/`;
+                const targetHref = withBasePath(item.href === "/" ? "/" : `${item.href}/`);
                 const isActive = pathname === item.href;
                 return (
                   <li key={item.href} className="gsap-nav-item cursor-pointer relative text-white box-border">
@@ -297,10 +297,10 @@ export default function Navbar() {
                 className="gsap-nav-item cursor-pointer relative text-[#111418] inline-flex h-fit overflow-hidden whitespace-nowrap w-fit box-border rounded-[3rem] bg-white shadow-[0_4px_16px_rgba(255,255,255,0.2)]"
               >
                 <a
-                  href="/preci-mac5/contact/"
+                  href={withBasePath("/contact/")}
                   onClick={(e) => {
                     e.preventDefault();
-                    window.location.assign("/preci-mac5/contact/");
+                    window.location.assign(withBasePath("/contact/"));
                   }}
                   className="group relative whitespace-nowrap no-underline box-border px-7 py-2.5 text-base font-semibold tracking-wide inline-flex items-center hover:text-white transition-colors duration-500 cursor-pointer"
                 >
@@ -338,8 +338,7 @@ export default function Navbar() {
           >
             <ul className="items-center flex flex-col text-white relative box-border">
               {NAV_ITEMS.map((item) => {
-                const targetHref =
-                  item.href === "/" ? "/preci-mac5/" : `/preci-mac5${item.href}/`;
+                const targetHref = withBasePath(item.href === "/" ? "/" : `${item.href}/`);
                 const isActive = pathname === item.href;
                 return (
                   <li
@@ -360,7 +359,7 @@ export default function Navbar() {
               })}
               <li className="gsap-mobile-item items-center flex flex-col overflow-hidden relative backdrop-blur-[30px] border text-white h-fit whitespace-nowrap w-fit box-border mt-2 px-8 py-2.5 rounded-[3rem] border-solid border-[#E87817] bg-[#E87817]/90 hover:bg-[#cf6710] shadow-[0_4px_16px_rgba(232,120,23,0.35)] transition-colors">
                 <a
-                  href="/preci-mac5/contact/"
+                  href={withBasePath("/contact/")}
                   onClick={() => setMenuOpen(false)}
                   className="flex justify-center w-fit no-underline relative text-sm font-medium text-white"
                 > 

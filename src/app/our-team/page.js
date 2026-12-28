@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TeamPageContent from "@/components/TeamPageContent";
+import { withBasePath } from "@/lib/basePath";
 
 export const metadata = {
   title: "Our Team | PRECI-MAC ENGINEERING ENTERPRISES",
@@ -12,7 +13,7 @@ export default function OurTeamPage() {
     <>
       <section
         className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: "url('/preci-mac5/images/ourTeam.jpg')" }}
+        style={{ backgroundImage: `url('${withBasePath("/images/ourTeam.jpg")}')` }}
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"

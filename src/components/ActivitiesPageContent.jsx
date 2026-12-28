@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,16 +13,16 @@ const EVENTS = [
     id: "export-excellence",
     title: "All India Certificate of Export Excellence Award & Global Footprint",
     date: "24 October 2025",
-    coverImage: "/preci-mac5/images/Milestones2.jpg",
+    coverImage: withBasePath("/images/Milestones2.jpg"),
     description:
       "Preci-Mac Engineering Enterprises has achieved another significant milestone by receiving the prestigious All India Certificate of Export Excellence Award on 24 October 2025. This recognition highlights the company's outstanding contribution to the export of precision-machined engineering components, hydraulic pump assemblies, and high-integrity castings to international markets. The award reflects the organization's continued commitment to manufacturing excellence, engineering precision, and delivering products that meet the demanding expectations of global customers.\n\nOver the years, Preci-Mac has strengthened its international presence by supplying engineered components to customers across Europe, North America, and Asia. The company's export operations are supported by advanced manufacturing infrastructure, skilled technical professionals, systematic quality inspection procedures, and reliable international logistics. Every component is manufactured with close attention to dimensional accuracy, material integrity, surface finish, and customer-specific engineering requirements.\n\nThe achievement represents the collective efforts of the manufacturing, quality assurance, engineering, and export teams. Through continuous process improvements, disciplined production planning, and strict adherence to international quality expectations, the company continues to build long-term relationships with global OEMs and industrial partners.\n\nReceiving the All India Certificate of Export Excellence Award is an important recognition of Preci-Mac's journey toward becoming a trusted precision engineering partner in the international manufacturing industry. The company remains focused on expanding its global footprint, strengthening export capabilities, and delivering dependable engineering solutions to customers worldwide.",
     photos: [
       {
-        src: "/preci-mac5/images/Milestones2.jpg",
+        src: withBasePath("/images/Milestones2.jpg"),
         caption: "All India Certificate of Export Excellence Award",
       },
       {
-        src: "/preci-mac5/images/Milestones4.jpg",
+        src: withBasePath("/images/Milestones4.jpg"),
         caption: "Precision Components Engineered for Global Markets",
       },
     ],
@@ -38,16 +39,16 @@ const EVENTS = [
     id: "cnc-hydraulic-line",
     title: "Expansion of High-Precision CNC & Hydraulic Pump Manufacturing Line",
     date: "18 January 2026",
-    coverImage: "/preci-mac5/images/Milestones4.jpg",
+    coverImage: withBasePath("/images/Milestones4.jpg"),
     description:
       "Preci-Mac Engineering Enterprises continues to strengthen its manufacturing capabilities through the expansion and modernization of its high-precision CNC and hydraulic pump manufacturing line. This development represents an important step toward improving production efficiency, machining consistency, and the ability to manufacture complex engineering components for demanding industrial applications.\n\nThe expanded manufacturing infrastructure incorporates advanced CNC and VMC machining facilities, specialized cutting tools, custom-designed fixtures, and optimized production processes. These capabilities support the machining of intricate hydraulic gear pump end covers, precision-machined housings, and other critical alloy components that require strict dimensional control and repeatable manufacturing accuracy.\n\nModern machining operations require more than advanced equipment. They depend on carefully planned tooling strategies, controlled machining parameters, effective tool-wear monitoring, and systematic inspection procedures. Preci-Mac focuses on integrating these manufacturing practices into its production workflow to maintain component consistency and minimize unnecessary production variations.\n\nThe manufacturing line expansion also supports improved material handling, streamlined production movement, and better coordination between machining and quality inspection activities. These improvements help the organization manage production requirements while maintaining its focus on engineering precision and product reliability.\n\nWith continuous investments in manufacturing technology and process optimization, Preci-Mac aims to strengthen its position as a dependable supplier of hydraulic pump components and precision-engineered products. The company remains committed to developing advanced machining capabilities that support evolving customer requirements across global industrial markets.",
     photos: [
       {
-        src: "/preci-mac5/images/Milestones4.jpg",
+        src: withBasePath("/images/Milestones4.jpg"),
         caption: "High-Precision CNC Machining Infrastructure",
       },
       {
-        src: "/preci-mac5/images/Milestones3.jpg",
+        src: withBasePath("/images/Milestones3.jpg"),
         caption: "Hydraulic Gear Pump End Cover Production Cell",
       },
     ],
@@ -64,16 +65,16 @@ const EVENTS = [
     id: "exotic-alloys",
     title: "Production Advancements in Inconel, Monel, Titanium & Special Alloys",
     date: "12 September 2025",
-    coverImage: "/preci-mac5/images/Milestones1.jpg",
+    coverImage: withBasePath("/images/Milestones1.jpg"),
     description:
       "Preci-Mac Engineering Enterprises continues to advance its material processing and precision machining capabilities with a growing focus on exotic alloys and specialized engineering materials, including Inconel, Monel, Titanium, and high-performance alloy steels. These materials are widely used in industries where components must withstand demanding operating environments, including high temperatures, corrosion exposure, mechanical stress, and challenging service conditions.\n\nMachining these advanced materials requires specialized engineering knowledge, carefully selected cutting tools, controlled machining parameters, and effective thermal management. Unlike conventional engineering materials, superalloys and titanium grades can present significant machining challenges due to their strength, work-hardening characteristics, and heat concentration during cutting operations. Maintaining dimensional accuracy and surface integrity therefore requires a systematic approach throughout the manufacturing process.\n\nAt Preci-Mac, material selection and machining strategies are considered according to the specific requirements of each component and application. The company's engineering and manufacturing teams focus on appropriate tooling geometries, machining process optimization, material traceability, and dimensional inspection to support consistent component quality.\n\nThe expansion of these capabilities creates opportunities to serve a broader range of engineering applications, particularly in aerospace-related manufacturing, hydraulic systems, heavy industrial equipment, and other specialized sectors. Each application demands careful attention to material properties, component geometry, and customer-defined technical specifications.\n\nBy continuously developing its expertise in advanced materials and precision machining, Preci-Mac aims to deliver dependable engineering components that meet challenging industrial requirements. This ongoing development reinforces the company's commitment to manufacturing innovation, technical capability, and long-term growth in specialized engineering markets.",
     photos: [
       {
-        src: "/preci-mac5/images/Milestones1.jpg",
+        src: withBasePath("/images/Milestones1.jpg"),
         caption: "Exotic Alloys and Advanced Metallurgy Capabilities",
       },
       {
-        src: "/preci-mac5/images/Milestones2.jpg",
+        src: withBasePath("/images/Milestones2.jpg"),
         caption: "Special Alloy Components & Surface Integrity",
       },
     ],
@@ -90,16 +91,16 @@ const EVENTS = [
     id: "iso-quality-assurance",
     title: "ISO 9001:2015 Quality Management System & Auditing Benchmarks",
     date: "15 November 2025",
-    coverImage: "/preci-mac5/images/Milestones3.jpg",
+    coverImage: withBasePath("/images/Milestones3.jpg"),
     description:
       "Quality assurance remains a fundamental part of the manufacturing philosophy at Preci-Mac Engineering Enterprises. The company's quality management approach focuses on maintaining consistent production standards, improving manufacturing processes, and ensuring that precision-engineered components meet applicable technical specifications and customer expectations.\n\nThe organization's quality-focused manufacturing activities involve structured inspection procedures, dimensional verification, material checks, process monitoring, and systematic documentation throughout different stages of production. These activities help identify potential deviations, maintain manufacturing consistency, and support reliable delivery of precision components for industrial applications.\n\nParticular attention is given to dimensional accuracy and product conformity. Inspection activities may include precision measuring instruments, component verification, metallurgical evaluation where required, and coordinate measuring machine (CMM) inspections for complex geometries. These processes support the verification of critical dimensions, tolerances, and other customer-specific requirements before products proceed to final acceptance.\n\nPreci-Mac also emphasizes the importance of continuous improvement through process reviews, internal quality checks, corrective actions, and manufacturing performance evaluation. Alignment with relevant technical standards and customer specifications, including applicable ASTM, DIN, BIS, and JIS requirements, forms an important part of its quality-focused operations.\n\nThe ISO 9001:2015 quality management framework provides a structured approach to process consistency, operational control, documentation, and customer satisfaction. Through disciplined quality management practices and continuous development of inspection capabilities, Preci-Mac aims to maintain dependable manufacturing performance and strengthen customer confidence.\n\nThe company's commitment to quality extends beyond final product inspection. It is reflected in production planning, engineering decisions, workforce involvement, and the continuous improvement of manufacturing operations.",
     photos: [
       {
-        src: "/preci-mac5/images/Milestones3.jpg",
+        src: withBasePath("/images/Milestones3.jpg"),
         caption: "ISO 9001:2015 Quality Assurance System",
       },
       {
-        src: "/preci-mac5/images/Milestones4.jpg",
+        src: withBasePath("/images/Milestones4.jpg"),
         caption: "Dimensional Inspection & Quality Auditing",
       },
     ],
@@ -202,7 +203,7 @@ export default function ActivitiesPageContent() {
       {/* Page Hero Banner */}
       <section
         className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: "url('/preci-mac5/images/Milestones2.jpg')" }}
+        style={{ backgroundImage: `url('${withBasePath("/images/Milestones2.jpg")}')` }}
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
@@ -450,7 +451,7 @@ export default function ActivitiesPageContent() {
 
               <div className="gsap-act-intro rounded-2xl overflow-hidden border border-white/10 aspect-[16/9] bg-[#0b1120] shadow-lg">
                 <img
-                  src="/preci-mac5/images/Milestones3.jpg"
+                  src={withBasePath("/images/Milestones3.jpg")}
                   alt="PRECI-MAC Engineering Enterprises Activities"
                   className="w-full h-full object-cover"
                 />

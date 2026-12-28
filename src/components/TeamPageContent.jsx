@@ -3,22 +3,23 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const TEAM_MEMBERS = [
-  { name: "Mohan", designation: "CEO", image: "/preci-mac5/team/mohan S R.jpeg" },
-  { name: "Satyadev", designation: "CA", image: "/preci-mac5/team/satyadev.jpeg" },
-  { name: "Jagan Mohan", designation: "Managing Partner", image: "/preci-mac5/team/jagan-mohan.png" },
-  { name: "Vadivel", designation: "Plant Head", image: "/preci-mac5/team/vadivel.jpeg" },
-  { name: "Muthukumar", designation: "QA – NPD", image: "/preci-mac5/team/mutthukumar.jpeg" },
-  { name: "Venkatesh", designation: "QC", image: "/preci-mac5/team/venkatesha.jpeg" },
-  { name: "Prasanna", designation: "VMC Programmer", image: "/preci-mac5/team/Prasanna.jpeg" },
-  { name: "Velmurugan", designation: "CNC Programmer", image: "/preci-mac5/team/Velmurgan.jpeg" },
-  { name: "Suresh", designation: "Conventional Machine In-charge", image: "/preci-mac5/team/suresh.jpeg" },
-  { name: "Rajendra", designation: "Stores In-charge", image: "/preci-mac5/team/Rajendra.jpeg" },
-  { name: "Arunkumar", designation: "Accounts Manager", image: "/preci-mac5/team/arun kumar.jpeg" },
-  { name: "Rakesh N", designation: "Purchase Manager", image: "/preci-mac5/team/Rakesh.jpeg" },
+  { name: "Mohan", designation: "CEO", image: withBasePath("/team/mohan S R.jpeg") },
+  { name: "Satyadev", designation: "CA", image: withBasePath("/team/satyadev.jpeg") },
+  { name: "Jagan Mohan", designation: "Managing Partner", image: withBasePath("/team/jagan-mohan.png") },
+  { name: "Vadivel", designation: "Plant Head", image: withBasePath("/team/vadivel.jpeg") },
+  { name: "Muthukumar", designation: "QA – NPD", image: withBasePath("/team/mutthukumar.jpeg") },
+  { name: "Venkatesh", designation: "QC", image: withBasePath("/team/venkatesha.jpeg") },
+  { name: "Prasanna", designation: "VMC Programmer", image: withBasePath("/team/Prasanna.jpeg") },
+  { name: "Velmurugan", designation: "CNC Programmer", image: withBasePath("/team/Velmurgan.jpeg") },
+  { name: "Suresh", designation: "Conventional Machine In-charge", image: withBasePath("/team/suresh.jpeg") },
+  { name: "Rajendra", designation: "Stores In-charge", image: withBasePath("/team/Rajendra.jpeg") },
+  { name: "Arunkumar", designation: "Accounts Manager", image: withBasePath("/team/arun kumar.jpeg") },
+  { name: "Rakesh N", designation: "Purchase Manager", image: withBasePath("/team/Rakesh.jpeg") },
 ];
 
 export default function TeamPageContent() {

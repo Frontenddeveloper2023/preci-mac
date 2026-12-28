@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -330,7 +331,7 @@ export default function AboutUsSection() {
             </div>
             <div className="gsap-about-circle relative z-[2] w-[270px] h-[270px] sm:w-[420px] sm:h-[420px] lg:w-[520px] lg:h-[520px] max-w-full flex items-center justify-center rounded-full">
               <img
-                src="/preci-mac5/images/about-right-side-img.png"
+                src={withBasePath("/images/about-right-side-img.png")}
                 alt="Preci-Mac Engineering Precision Machining"
                 loading="lazy"
                 className="w-full h-full object-cover block max-w-full rounded-full transition-transform duration-[0.4s] ease-[cubic-bezier(0.165,0.84,0.44,1)]"
@@ -339,7 +340,7 @@ export default function AboutUsSection() {
                 <div className="relative w-full h-full flex items-center justify-center rounded-full">
                   <div className="w-[58px] h-[58px] sm:w-[78px] sm:h-[78px] flex items-center justify-center overflow-hidden shadow-[0_0_20px_rgba(232,120,23,0.45)] z-[6] transition-transform duration-300 rounded-full border-[2.5px] border-solid border-[#e87817] hover:scale-105 [perspective:600px]">
                     <img
-                      src="/preci-mac5/preci-logo.png"
+                      src={withBasePath("/preci-logo.png")}
                       alt="Preci-Mac Rotating Logo"
                       className="w-full h-full object-contain block max-w-full rounded-full animate-[logoFlip_5s_linear_infinite]"
                     />

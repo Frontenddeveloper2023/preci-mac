@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withBasePath } from "@/lib/basePath";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
@@ -28,13 +29,13 @@ export default function Footer() {
             <Link href="/" className="inline-flex items-center gap-3 group w-fit">
               <div className="w-14 h-14 rounded-full bg-[#1e242b] overflow-hidden flex items-center justify-center shrink-0">
                 <img
-                  src="/preci-mac5/preci-logo.png"
+                  src={withBasePath("/preci-logo.png")}
                   alt="PRECI-MAC Engineering Enterprises Logo"
                   className="w-full h-full object-contain"
                 />
               </div>
               <img
-                src="/preci-mac5/images/logo4.png"
+                src={withBasePath("/images/logo4.png")}
                 alt="PRECI-MAC Engineering Enterprises"
                 className="h-10 sm:h-12 w-auto object-contain"
               />
