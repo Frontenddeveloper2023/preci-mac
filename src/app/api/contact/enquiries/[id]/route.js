@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
+import { verifyAdminRequest } from "@/lib/auth";
 import { Enquiry } from "../../../../../../server/models/Enquiry";
 
 const ALLOWED_STATUSES = ["new", "read", "replied", "closed"];
@@ -10,6 +11,9 @@ function isValidId(id) {
 }
 
 export async function PUT(request, { params }) {
+  const auth = verifyAdminRequest(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id } = await params;
     if (!isValidId(id)) {
@@ -56,7 +60,10 @@ export async function PUT(request, { params }) {
   }
 }
 
-export async function DELETE(_request, { params }) {
+export async function DELETE(request, { params }) {
+  const auth = verifyAdminRequest(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id } = await params;
     if (!isValidId(id)) {
