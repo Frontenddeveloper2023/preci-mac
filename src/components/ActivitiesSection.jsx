@@ -8,52 +8,27 @@ import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MILESTONES = [
-  {
-    id: 1,
-    tag: "— Technology —",
-    subTag: "Precision Machining",
-    shortTitle: "CNC & Hydraulic Line",
-    title: "Expansion of High-Precision CNC & Hydraulic Pump Manufacturing Line",
-    desc: "Continuous technology upgrades in CNC and VMC precision machining cells, specialized tooling, and custom fixtures to manufacture complex hydraulic gear pump end covers and critical alloy components.",
-    image: withBasePath("/images/Milestones4.jpg"),
-    alt: "High-Precision CNC Machining Infrastructure",
-  },
-  {
-    id: 2,
-    tag: "— Engineering —",
-    subTag: "Exotic Metallurgy",
-    shortTitle: "Exotic Alloys",
-    title: "Production Advancements in Inconel, Monel, Titanium & Special Alloys",
-    desc: "Expanding our material portfolio across aerospace and heavy industrial grades including Titanium, Inconel, Monel, and special alloy steels, delivering superior corrosion resistance and high-temperature performance.",
-    image: withBasePath("/images/Milestones1.jpg"),
-    alt: "Exotic Alloys and Advanced Metallurgy Capabilities",
-  },
-  {
-    id: 3,
-    tag: "— Milestone —",
-    subTag: "Excellence Award",
-    shortTitle: "Export Excellence",
-    title: "All India Certificate of Export Excellence Award & Global Footprint",
-    desc: "Honored with the prestigious All India Certificate of Export Excellence Award for outstanding performance in the export of precision-machined engineering components, hydraulic pump assemblies, and high-integrity castings to demanding global markets.",
-    image: withBasePath("/images/Milestones2.jpg"),
-    alt: "All India Certificate of Export Excellence Award",
-  },
-  {
-    id: 4,
-    tag: "— Quality Benchmark —",
-    subTag: "ISO 9001:2015",
-    shortTitle: "Quality Assurance",
-    title: "ISO 9001:2015 Quality Management System & Auditing Benchmarks",
-    desc: "Maintaining total quality leadership through rigorous dimensional inspections, metallurgical testing, and continuous process improvements conforming to international standards ASTM, DIN, BIS, and JIS.",
-    image: withBasePath("/images/Milestones3.jpg"),
-    alt: "ISO 9001:2015 Quality Assurance System",
-  },
-];
+function getDateParts(dateStr) {
+  if (!dateStr) return { day: "", month: "" };
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return { day: "", month: "" };
+  return {
+    day: d.toLocaleDateString("en-GB", { day: "2-digit" }),
+    month: d.toLocaleDateString("en-GB", { month: "short" }),
+  };
+}
 
-export default function ActivitiesSection() {
+export default function ActivitiesSection({ data, activities = [] }) {
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
+
+  const infoTag = data?.infoTag || "";
+  const heading = data?.heading || "";
+  const description = data?.description || "";
+  const showCount = Number(data?.showCount) > 0 ? Number(data.showCount) : 4;
+  const visibleActivities = Array.isArray(activities)
+    ? activities.slice(0, showCount)
+    : [];
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -146,69 +121,79 @@ export default function ActivitiesSection() {
       </div>
       <div className="max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Top Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
-          <span className="gsap-act-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] mb-2">
-            Company Activities
-          </span>
-          <h2 className="gsap-act-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] mb-3">
-            Our Milestones &amp; Key Activities
-          </h2>
-          <p className="gsap-act-header text-sm sm:text-[15px] text-gray-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-relaxed">
-            Milestones, global export honors, precision engineering advancements,
-            and employee quality initiatives.
-          </p>
-        </div>
+        {(infoTag || heading || description) && (
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            {infoTag && (
+              <span className="gsap-act-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] mb-2">
+                {infoTag}
+              </span>
+            )}
+            {heading && (
+              <h2 className="gsap-act-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] mb-3">
+                {heading}
+              </h2>
+            )}
+            {description && (
+              <p className="gsap-act-header text-sm sm:text-[15px] text-gray-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Mobile Slider / Desktop Cards Grid */}
         <div
           ref={gridRef}
           className="gsap-act-grid flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6"
         >
-          {MILESTONES.map((item, idx) => (
-            <article
-              key={item.id}
-              className={`${idx < 2 ? "gsap-act-left" : "gsap-act-right"} group w-[82vw] shrink-0 snap-center sm:w-auto bg-white shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.1)] transition-shadow duration-300 flex flex-col overflow-hidden`}
-            >
-              {/* Top Image + Bottom-Left Orange Tag */}
-              <div className="relative h-52 w-full overflow-hidden bg-gray-200">
-                <img
-                  src={item.image}
-                  alt={item.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <span className="absolute bottom-0 left-0 bg-[#E87817] text-white w-14 h-14 flex flex-col items-center justify-center text-center leading-tight">
-                  <span className="text-sm font-bold">{["22", "18", "14", "09"][item.id - 1]}</span>
-                  <span className="text-[11px] font-medium">
-                    {["Aug", "Sep", "Oct", "Nov"][item.id - 1]}
-                  </span>
-                </span>
-              </div>
+          {visibleActivities.map((item, idx) => {
+            const { day, month } = getDateParts(item.date);
+            return (
+              <article
+                key={item._id || item.id || idx}
+                className={`${idx < 2 ? "gsap-act-left" : "gsap-act-right"} group w-[82vw] shrink-0 snap-center sm:w-auto bg-white shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.1)] transition-shadow duration-300 flex flex-col overflow-hidden`}
+              >
+                {/* Top Image + Bottom-Left Orange Tag */}
+                <div className="relative h-52 w-full overflow-hidden bg-gray-200">
+                  <img
+                    src={item.coverImage}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  {(day || month) && (
+                    <span className="absolute bottom-0 left-0 bg-[#E87817] text-white w-14 h-14 flex flex-col items-center justify-center text-center leading-tight">
+                      <span className="text-sm font-bold">{day}</span>
+                      <span className="text-[11px] font-medium">{month}</span>
+                    </span>
+                  )}
+                </div>
 
-              {/* Card Body */}
-              <div className="p-5 sm:p-6 flex flex-col flex-1">
-                <h3 className="text-base sm:text-[17px] font-bold text-[#111418] leading-snug group-hover:text-[#E87817] group-hover:underline decoration-[#E87817] decoration-2 underline-offset-4 transition-colors duration-200">
-                  {item.title}
-                </h3>
+                {/* Card Body */}
+                <div className="p-5 sm:p-6 flex flex-col flex-1">
+                  <h3 className="text-base sm:text-[17px] font-bold text-[#111418] leading-snug group-hover:text-[#E87817] group-hover:underline decoration-[#E87817] decoration-2 underline-offset-4 transition-colors duration-200">
+                    {item.title}
+                  </h3>
 
-                <div className="border-t border-gray-100 my-3.5" />
+                  <div className="border-t border-gray-100 my-3.5" />
 
-                <p className="text-xs sm:text-sm text-gray-500 leading-relaxed line-clamp-4 flex-1">
-                  {item.desc}
-                </p>
+                  <p className="text-xs sm:text-sm text-gray-500 leading-relaxed line-clamp-4 flex-1">
+                    {item.description}
+                  </p>
 
-                <Link
-                  href="/activities"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#E87817] hover:text-[#cf6710] mt-4 w-fit"
-                >
-                  <span>Read More</span>
-                  <span className="transition-transform duration-200 group-hover:translate-x-1">
-                    &gt;
-                  </span>
-                </Link>
-              </div>
-            </article>
-          ))}
+                  <Link
+                    href="/activities"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#E87817] hover:text-[#cf6710] mt-4 w-fit"
+                  >
+                    <span>Read More</span>
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">
+                      &gt;
+                    </span>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         {/* Bottom Centered View More Button */}

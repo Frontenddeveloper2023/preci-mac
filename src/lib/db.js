@@ -13,13 +13,23 @@ export async function connectDB() {
     throw new Error("DATABASE_URL is not configured in .env");
   }
 
-  if (cached.conn) {
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+
+  if (mongoose.connection.readyState === 0) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(DATABASE_URL, { bufferCommands: false })
+      .connect(DATABASE_URL, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+        socketTimeoutMS: 10000,
+      })
       .then((mongooseInstance) => mongooseInstance);
   }
 

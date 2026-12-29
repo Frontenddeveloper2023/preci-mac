@@ -1,20 +1,52 @@
 import Link from "next/link";
 import AboutPageContent from "@/components/AboutPageContent";
 import { withBasePath } from "@/lib/basePath";
+import { connectDB } from "@/lib/db";
+import { getPageMetadata } from "@/lib/meta";
+import { AboutContent } from "../../../server/models/AboutContent";
 
-export const metadata = {
-  title: "About Us | PRECI-MAC ENGINEERING ENTERPRISES",
-  description:
-    "Established in 2001 in Bengaluru, PRECI-MAC Engineering Enterprises is an ISO 9001:2015 certified manufacturer of precision-machined components.",
-};
+export const revalidate = 60;
 
-export default function AboutPage() {
+export async function generateMetadata() {
+  return getPageMetadata("about", {
+    title: "About Us | PRECI-MAC ENGINEERING ENTERPRISES",
+    description:
+      "Established in 2001 in Bengaluru, PRECI-MAC Engineering Enterprises is an ISO 9001:2015 certified manufacturer of precision-machined components.",
+  });
+}
+
+async function getAboutContent() {
+  try {
+    await connectDB();
+    const doc = await AboutContent.findOne({ key: "about" }).lean();
+    if (!doc) return { overview: null, principles: null, quality: null };
+    const serialized = JSON.parse(JSON.stringify(doc));
+    return {
+      overview: serialized.overview || null,
+      principles: serialized.principles || null,
+      quality: serialized.quality || null,
+    };
+  } catch (error) {
+    console.error("[AboutPage] Failed to load about content:", error);
+    return { overview: null, principles: null, quality: null };
+  }
+}
+
+export default async function AboutPage() {
+  const { overview, principles, quality } = await getAboutContent();
+
   return (
     <>
-      <section
-        className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: `url('${withBasePath("/images/about.png")}')` }}
-      >
+      <section className="relative bg-[#0b1120] text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden">
+        <img
+          src={withBasePath("/images/about.png")}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
           aria-hidden="true"
@@ -32,7 +64,11 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <AboutPageContent />
+      <AboutPageContent
+        overviewData={overview}
+        principlesData={principles}
+        qualityData={quality}
+      />
 
     </>
   );

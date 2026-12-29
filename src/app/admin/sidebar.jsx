@@ -5,7 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ExternalLink, LogOut } from "lucide-react";
 import { withBasePath } from "@/lib/basePath";
-import { ADMIN_NAV_ITEMS } from "./SideMenus";
+import {
+  ADMIN_NAV_ITEMS,
+  ADMIN_SETTING_ITEMS,
+  ADMIN_SYSTEM_ITEMS,
+} from "./SideMenus";
 
 function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = false }) {
   const pathname = usePathname();
@@ -81,9 +85,56 @@ function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = f
         }`}
         aria-label="Admin navigation"
       >
+        {/* 1. Meta Details Category */}
+        <div className="space-y-1.5 pb-4 mb-2 border-b border-white/10">
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">
+              Meta Details
+            </p>
+          )}
+
+          {ADMIN_SETTING_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              isRouteActive(item.href) ||
+              (item.href && cleanPath.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  setOpenMenu(null);
+                  onNavigate?.();
+                }}
+                title={collapsed ? item.label : undefined}
+                className={`group flex items-center rounded-xl text-sm font-medium transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none ${
+                  collapsed ? "justify-center p-2.5" : "gap-3 px-3.5 py-2.5"
+                } ${
+                  active
+                    ? "bg-[#F28C28] text-white shadow-md shadow-[#F28C28]/25"
+                    : "text-gray-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon
+                  size={18}
+                  strokeWidth={1.8}
+                  className={`shrink-0 ${
+                    active
+                      ? "text-white"
+                      : "text-gray-400 group-hover:text-[#F28C28] transition-colors"
+                  }`}
+                  aria-hidden="true"
+                />
+                {!collapsed && <span className="truncate">{item.label}</span>}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* 2. Page Section Category */}
         {!collapsed && (
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">
-            Menu
+            Page Section
           </p>
         )}
 
@@ -201,7 +252,7 @@ function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = f
                                 setOpenMenu(item.label);
                                 onNavigate?.();
                               }}
-                              className={`block rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                              className={`block rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors outline-none focus:outline-none focus-visible:outline-none ${
                                 subActive
                                   ? "bg-[#F28C28] text-white"
                                   : "text-gray-300 hover:bg-white/10 hover:text-white"
@@ -235,7 +286,7 @@ function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = f
                                 setOpenMenu(item.label);
                                 onNavigate?.();
                               }}
-                              className={`block rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-200 ${
+                              className={`block rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none ${
                                 subActive
                                   ? "bg-[#F28C28] text-white shadow-sm shadow-[#F28C28]/25 translate-x-0.5"
                                   : "text-gray-400 hover:bg-white/10 hover:text-white hover:translate-x-0.5"
@@ -253,7 +304,9 @@ function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = f
             );
           }
 
-          const active = isRouteActive(item.href);
+          const active =
+            isRouteActive(item.href) ||
+            (item.href && cleanPath.startsWith(`${item.href}/`));
           return (
             <Link
               key={item.href}
@@ -283,6 +336,51 @@ function SidebarContent({ onNavigate, onLogout, collapsed = false, showBrand = f
             </Link>
           );
         })}
+        {/* 3. Settings Category */}
+        <div className="pt-4 mt-2 border-t border-white/10 space-y-1.5">
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">
+              Settings
+            </p>
+          )}
+
+          {ADMIN_SYSTEM_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              isRouteActive(item.href) ||
+              (item.href && cleanPath.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  setOpenMenu(null);
+                  onNavigate?.();
+                }}
+                title={collapsed ? item.label : undefined}
+                className={`group flex items-center rounded-xl text-sm font-medium transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none ${
+                  collapsed ? "justify-center p-2.5" : "gap-3 px-3.5 py-2.5"
+                } ${
+                  active
+                    ? "bg-[#F28C28] text-white shadow-md shadow-[#F28C28]/25"
+                    : "text-gray-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon
+                  size={18}
+                  strokeWidth={1.8}
+                  className={`shrink-0 ${
+                    active
+                      ? "text-white"
+                      : "text-gray-400 group-hover:text-[#F28C28] transition-colors"
+                  }`}
+                  aria-hidden="true"
+                />
+                {!collapsed && <span className="truncate">{item.label}</span>}
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Bottom Actions */}

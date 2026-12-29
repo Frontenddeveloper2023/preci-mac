@@ -11,8 +11,6 @@ const PILLARS = [
   {
     number: "01",
     title: "Customer Experience",
-    description:
-      "A customer-centric approach focused on delivering superior products, services and solutions that exceed expectations.",
     tone: "orange",
     icon: (
       <svg className="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -27,8 +25,6 @@ const PILLARS = [
   {
     number: "02",
     title: "People",
-    description:
-      "A talented, passionate and idea-driven team committed to understanding and meeting our customers' needs.",
     tone: "slate",
     icon: (
       <svg className="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -42,8 +38,6 @@ const PILLARS = [
   {
     number: "03",
     title: "Process Excellence",
-    description:
-      "Continuous improvement in processes, quality and research to achieve operational and business excellence.",
     tone: "orange",
     icon: (
       <svg className="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -55,8 +49,6 @@ const PILLARS = [
   {
     number: "04",
     title: "Growth",
-    description:
-      "Driving sustainable growth through commitment, integrity, customer trust and high ethical standards.",
     tone: "slate",
     icon: (
       <svg className="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,7 +59,18 @@ const PILLARS = [
   },
 ];
 
-export default function StrategicFocusSection() {
+export default function StrategicFocusSection({ data }) {
+  const infoTag = data?.infoTag || "";
+  const heading = data?.heading || "";
+  const description = data?.description || "";
+  const image = data?.image || "";
+  const savedPillars = Array.isArray(data?.pillars) ? data.pillars : [];
+
+  const getPillarDescription = (number) => {
+    const match = savedPillars.find((p) => p.number === number);
+    return match?.description || "";
+  };
+
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
 
@@ -137,17 +140,21 @@ export default function StrategicFocusSection() {
       <div className="relative z-10 max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Header */}
         <div ref={headerRef} className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="gsap-sf-header-item inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
-            Our Strategic Focus
-          </span>
-          <h2 className="gsap-sf-header-item text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold capitalize tracking-tight text-white leading-tight mb-3">
-            Driven by values. Focused on excellence. Committed to growth.
-          </h2>
-          <p className="gsap-sf-header-item text-sm sm:text-[15px] text-neutral-300 leading-relaxed">
-            Our success is built on four fundamental pillars that guide our approach to delivering
-            exceptional customer experiences, empowering our people, improving processes and
-            achieving sustainable business growth.
-          </p>
+          {infoTag && (
+            <span className="gsap-sf-header-item inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
+              {infoTag}
+            </span>
+          )}
+          {heading && (
+            <h2 className="gsap-sf-header-item text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold capitalize tracking-tight text-white leading-tight mb-3">
+              {heading}
+            </h2>
+          )}
+          {description && (
+            <p className="gsap-sf-header-item text-sm sm:text-[15px] text-neutral-300 leading-relaxed">
+              {description}
+            </p>
+          )}
         </div>
 
         {/* 2-Column Layout: Left 4 Pillars, Right Image */}
@@ -184,7 +191,7 @@ export default function StrategicFocusSection() {
                       </h3>
                     </div>
                     <p className="text-sm sm:text-[15px] text-neutral-300/90 leading-relaxed font-normal">
-                      {pillar.description}
+                      {getPillarDescription(pillar.number)}
                     </p>
                   </div>
                 </div>
@@ -214,7 +221,7 @@ export default function StrategicFocusSection() {
                 </defs>
 
                 <image
-                  href={withBasePath("/images/ss.webp")}
+                  href={image || withBasePath("/images/ss.webp")}
                   width="392"
                   height="407"
                   preserveAspectRatio="xMidYMid slice"

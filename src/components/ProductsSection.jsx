@@ -4,13 +4,25 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PRODUCTS } from "@/data/products";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ProductsSection() {
+export default function ProductsSection({ data, products = [] }) {
   const sectionRef = useRef(null);
-  const featuredProducts = PRODUCTS.slice(0, 8);
+  const infoTag = data?.infoTag || "";
+  const heading = data?.heading || "";
+  const description = data?.description || "";
+  const showCount = Number(data?.showCount) > 0 ? Number(data.showCount) : 8;
+  const selectedIds = Array.isArray(data?.selectedProductIds)
+    ? data.selectedProductIds.map(String)
+    : [];
+  const allProducts = Array.isArray(products) ? products : [];
+  const featuredProducts =
+    selectedIds.length > 0
+      ? allProducts
+          .filter((p) => selectedIds.includes(String(p._id)))
+          .slice(0, showCount)
+      : allProducts.slice(0, showCount);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -58,25 +70,31 @@ export default function ProductsSection() {
 
       <div className="relative z-10 max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-[30px]">
         {/* Header */}
-        <div className="text-center max-w-2xl xl:max-w-none mx-auto mb-12">
-          <span className="gsap-prod-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] mb-2">
-            PRECISION MACHINED SOLUTIONS
+        {(infoTag || heading || description) && (
+          <div className="text-center max-w-2xl xl:max-w-none mx-auto mb-12">
+            {infoTag && (
+              <span className="gsap-prod-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] mb-2">
+                {infoTag}
+              </span>
+            )}
+            {heading && (
+              <h2 className="gsap-cap-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] xl:whitespace-nowrap font-bold tracking-tight text-black leading-tight mb-3">
+                {heading}
+              </h2>
+            )}
+            {description && (
+              <p className="gsap-cap-header text-sm sm:text-base text-gray-800 leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+        )}
 
-          </span>
-          <h2 className="gsap-cap-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] xl:whitespace-nowrap font-bold tracking-tight text-black leading-tight mb-3">
-          Our Products 
-          </h2> 
-          <p className="gsap-cap-header text-sm sm:text-base text-gray-800 leading-relaxed">
-            Manufacture and supply of precision machined components conforming to ASTM, BIS, DIN, and JIS standards.
-          </p>
-   
-        </div>
-
-        {/* 8-Product Grid (2 per row on mobile, 4 on desktop) */}
+        {/* Product Grid (2 per row on mobile, 4 on desktop) */}
    <div className="gsap-prod-grid grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-  {featuredProducts.map((product) => (
+  {featuredProducts.map((product, idx) => (
     <div
-      key={product.id}
+      key={product._id || product.id || idx}
       onMouseEnter={(e) => {
         if (window.innerWidth < 640) return;
         const titleEl = e.currentTarget.querySelector(".gsap-prod-title");
@@ -113,7 +131,7 @@ export default function ProductsSection() {
       />
       <div className="gsap-prod-title opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-6 pointer-events-none relative sm:absolute sm:inset-x-0 sm:bottom-0 bg-[#E87817] px-3.5 py-2 text-center shadow-md">
         <h3 className="text-xs sm:text-sm font-semibold text-white leading-tight">
-          Product Name
+          {product.name}
         </h3>
       </div>
     </div>

@@ -7,23 +7,13 @@ import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ROW_ONE = [
-  { id: 1, name: "Customer 1", src: withBasePath("/images/l1.png") },
-  { id: 2, name: "Customer 2", src: withBasePath("/images/l2.png") },
-  { id: 3, name: "Customer 3", src: withBasePath("/images/l3.png") },
-  { id: 4, name: "Customer 4", src: withBasePath("/images/l4.png") },
-  { id: 5, name: "Customer 5", src: withBasePath("/images/l5.jpg") },
-];
+export default function OurCustomersSection({ data }) {
+  const infoTag = data?.infoTag || "";
+  const heading = data?.heading || "";
+  const description = data?.description || "";
+  const rowOne = Array.isArray(data?.rowOne) ? data.rowOne : [];
+  const rowTwo = Array.isArray(data?.rowTwo) ? data.rowTwo : [];
 
-const ROW_TWO = [
-  { id: 6, name: "Customer 6", src: withBasePath("/images/l6.jpg") },
-  { id: 7, name: "Customer 7", src: withBasePath("/images/l7.jpg") },
-  { id: 8, name: "Customer 8", src: withBasePath("/images/l8.jpg") },
-  { id: 9, name: "Customer 9", src: withBasePath("/images/l9.jpg") },
-  { id: 10, name: "Customer 10", src: withBasePath("/images/l10.jpg") },
-];
-
-export default function OurCustomersSection() {
   const sectionRef = useRef(null);
   const rowOneTrackRef = useRef(null);
   const rowTwoTrackRef = useRef(null);
@@ -110,14 +100,14 @@ export default function OurCustomersSection() {
     }
   };
 
-  const renderLogoCard = (customer, keyPrefix) => (
+  const renderLogoCard = (customer, keyPrefix, idx) => (
     <div
-      key={`${keyPrefix}-${customer.id}`}
+      key={`${keyPrefix}-${customer._id || customer.id || idx}`}
       className="group w-44 sm:w-52 lg:w-56 h-20 sm:h-24 shrink-0 rounded-xl border border-gray-200 hover:border-[#E87817]/60 bg-white flex items-center justify-center px-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.07)] transition-all duration-300"
     >
       <img
         src={customer.src}
-        alt={customer.name}
+        alt={customer.name || "Customer logo"}
         loading="lazy"
         draggable={false}
         className="max-h-14 sm:max-h-16 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
@@ -134,76 +124,83 @@ export default function OurCustomersSection() {
       <div className="relative z-10 max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Header */}
         <div className="gsap-oc-header text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
-            Our Customers
-          </span>
+          {infoTag && (
+            <span className="inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
+              {infoTag}
+            </span>
+          )}
 
+          {heading && (
+            <h2 className="text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-[#111418] leading-tight mb-3.5">
+              {heading}
+            </h2>
+          )}
 
-          <h2 className="text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-[#111418] leading-tight mb-3.5">
-            Trusted by Our Valued Customers
-          </h2>
-
-          <p className="text-sm sm:text-[15px] text-gray-600 leading-relaxed">
-            We are proud to work alongside a diverse range of customers who trust our expertise,
-            solutions and commitment to delivering quality. Their continued association inspires us to
-            achieve greater excellence.
-          </p>
+          {description && (
+            <p className="text-sm sm:text-[15px] text-gray-600 leading-relaxed">
+              {description}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Two Opposite-Direction Marquee Rows */}
       <div className="gsap-oc-marquees relative max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         {/* Row 1: Moves Left -> Right */}
-        <div
-          className="gsap-oc-marquee-row relative overflow-hidden py-1"
-          onMouseEnter={() => handleRowEnter(rowOneTweenRef)}
-          onMouseLeave={() => handleRowLeave(rowOneTweenRef)}
-        >
-          {/* Soft edge fade masks */}
+        {rowOne.length > 0 && (
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
-            aria-hidden="true"
-          />
+            className="gsap-oc-marquee-row relative overflow-hidden py-1"
+            onMouseEnter={() => handleRowEnter(rowOneTweenRef)}
+            onMouseLeave={() => handleRowLeave(rowOneTweenRef)}
+          >
+            {/* Soft edge fade masks */}
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
+              aria-hidden="true"
+            />
 
-          <div ref={rowOneTrackRef} className="flex w-max items-center will-change-transform">
-            <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6">
-              {ROW_ONE.map((customer) => renderLogoCard(customer, "r1a"))}
-            </div>
-            <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden="true">
-              {ROW_ONE.map((customer) => renderLogoCard(customer, "r1b"))}
+            <div ref={rowOneTrackRef} className="flex w-max items-center will-change-transform">
+              <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6">
+                {rowOne.map((customer, idx) => renderLogoCard(customer, "r1a", idx))}
+              </div>
+              <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden="true">
+                {rowOne.map((customer, idx) => renderLogoCard(customer, "r1b", idx))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Row 2: Moves Right -> Left */}
-        <div
-          className="gsap-oc-marquee-row relative overflow-hidden py-1"
-          onMouseEnter={() => handleRowEnter(rowTwoTweenRef)}
-          onMouseLeave={() => handleRowLeave(rowTwoTweenRef)}
-        >
-          {/* Soft edge fade masks */}
+        {rowTwo.length > 0 && (
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
-            aria-hidden="true"
-          />
+            className="gsap-oc-marquee-row relative overflow-hidden py-1"
+            onMouseEnter={() => handleRowEnter(rowTwoTweenRef)}
+            onMouseLeave={() => handleRowLeave(rowTwoTweenRef)}
+          >
+            {/* Soft edge fade masks */}
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
+              aria-hidden="true"
+            />
 
-          <div ref={rowTwoTrackRef} className="flex w-max items-center will-change-transform">
-            <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6">
-              {ROW_TWO.map((customer) => renderLogoCard(customer, "r2a"))}
-            </div>
-            <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden="true">
-              {ROW_TWO.map((customer) => renderLogoCard(customer, "r2b"))}
+            <div ref={rowTwoTrackRef} className="flex w-max items-center will-change-transform">
+              <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6">
+                {rowTwo.map((customer, idx) => renderLogoCard(customer, "r2a", idx))}
+              </div>
+              <div className="flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden="true">
+                {rowTwo.map((customer, idx) => renderLogoCard(customer, "r2b", idx))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

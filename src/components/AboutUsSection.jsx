@@ -8,7 +8,16 @@ import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function AboutUsSection() {
+export default function AboutUsSection({ data }) {
+  const infoTag = data?.infoTag || "";
+  const header1 = data?.header1 || "";
+  const header2 = data?.header2 || "";
+  const content = data?.content || "";
+  const card1Title = data?.card1Title || "";
+  const card1Description = data?.card1Description || "";
+  const card2Title = data?.card2Title || "";
+  const card2Description = data?.card2Description || "";
+
   const sectionRef = useRef(null);
 
   useEffect(() => {
@@ -164,7 +173,7 @@ export default function AboutUsSection() {
               <span className="w-2 h-2 rounded-full bg-[#e86a00] -mt-0.5" />
             </div>
 
-            <div className="gsap-about-paragraphs flex-1">
+            <div className="gsap-about-paragraphs flex-1 min-w-0 lg:pr-6">
               {/* Heading Block */}
               <div
                 className="gsap-about-left mb-5 sm:mb-6 cursor-default"
@@ -184,66 +193,48 @@ export default function AboutUsSection() {
                   );
                 }}
               >
-                <span className="inline-block text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#e86a00] mb-3">
-                  PRECI-MAC ENGINEERING ENTERPRISES
-                </span>
+                {infoTag && (
+                  <span className="inline-block text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#e86a00] mb-3">
+                    {infoTag}
+                  </span>
+                )}
                 <h2 className="text-[#1e242b] text-2xl sm:text-3xl lg:text-[38px] 2xl:text-[42px] font-bold tracking-tight leading-tight">
-                  <span className="inline-block mr-2">
-                    {"Engineering Precision".split("").map((char, i) => (
-                      <span key={`a1-${i}`} className="gsap-about-wave-char inline-block">
-                        {char === " " ? "\u00A0" : char}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="inline-block">
-                    {"Delivering Quality".split("").map((char, i) => (
-                      <span key={`a2-${i}`} className="gsap-about-wave-char inline-block">
-                        {char === " " ? "\u00A0" : char}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="block text-[#e86a00] text-xl sm:text-2xl lg:text-[30px] 2xl:text-[34px]">
-                    {"Building Trust".split("").map((char, i) => (
-                      <span key={`a3-${i}`} className="gsap-about-wave-char inline-block">
-                        {char === " " ? "\u00A0" : char}
-                      </span>
-                    ))}
-                  </span>
+                  {header1 && (
+                    <span className="block">
+                      {header1.split(/\s+/).filter(Boolean).map((word, wIdx) => (
+                        <span key={`w1-${wIdx}`} className="inline-block whitespace-nowrap mr-2 last:mr-0">
+                          {word.split("").map((char, cIdx) => (
+                            <span key={`a1-${wIdx}-${cIdx}`} className="gsap-about-wave-char inline-block">
+                              {char}
+                            </span>
+                          ))}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  {header2 && (
+                    <span className="block text-[#e86a00] text-xl sm:text-2xl lg:text-[30px] 2xl:text-[34px]">
+                      {header2.split(/\s+/).filter(Boolean).map((word, wIdx) => (
+                        <span key={`w2-${wIdx}`} className="inline-block whitespace-nowrap mr-2 last:mr-0">
+                          {word.split("").map((char, cIdx) => (
+                            <span key={`a3-${wIdx}-${cIdx}`} className="gsap-about-wave-char inline-block">
+                              {char}
+                            </span>
+                          ))}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </h2>
               </div>
 
-              {/* Paragraph 1 */}
-              <p className="text-gray-600 text-xs sm:text-sm lg:text-[15px] leading-[1.75] mb-4">
-                {"Established in 2001, PRECI-MAC ENGINEERING ENTERPRISES is a Bengaluru-based engineering enterprise specializing in the manufacture and supply of precision-machined components. With a strong foundation in engineering and manufacturing, we are committed to delivering quality products that meet customer specifications and industry requirements."
-                  .split(" ")
-                  .map((word, idx) => {
-                    const isBold =
-                      word === "2001," ||
-                      word === "PRECI-MAC" ||
-                      word === "ENGINEERING" ||
-                      word === "ENTERPRISES";
-                    return (
-                      <span
-                        key={`p1-${idx}`}
-                        className={`gsap-about-word inline-block mr-1.5 ${isBold ? "text-[#1e242b] font-semibold" : ""
-                          }`}
-                      >
-                        {word}
-                      </span>
-                    );
-                  })}
-              </p>
-
-              {/* Paragraph 2 */}
-              <p className="text-gray-600 text-xs sm:text-sm lg:text-[15px] leading-[1.75]">
-                {"Over the years, we have developed our capabilities in precision machining and the supply of a wide range of engineering components, including hydraulic gear pump end covers, castings, forgings, and components made from various ferrous and non-ferrous materials."
-                  .split(" ")
-                  .map((word, idx) => (
-                    <span key={`p2-${idx}`} className="gsap-about-word inline-block mr-1.5">
-                      {word}
-                    </span>
-                  ))}
-              </p>
+              {/* Dynamic Tiptap HTML Content */}
+              {content && (
+                <div
+                  className="text-gray-600 text-xs sm:text-sm lg:text-[15px] leading-[1.75] break-words whitespace-normal [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:text-[#1e242b] [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_blockquote]:border-l-4 [&_blockquote]:border-[#e86a00] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#e86a00] [&_a]:underline"
+                  dangerouslySetInnerHTML={{ __html: content }}
+                />
+              )}
             </div>
           </div>
 
@@ -251,62 +242,64 @@ export default function AboutUsSection() {
           <div className="lg:col-span-6 lg:col-start-1 lg:row-start-2 order-3 sm:pl-10 lg:pl-12">
             {/* Two Key Highlights */}
             <div className="gsap-about-cards grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-              <div className="gsap-about-card-left h-full bg-white p-5 rounded-xl border border-gray-200 shadow-[0_6px_24px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.09)] hover:border-[#e86a00]/40 transition-colors transition-shadow duration-300 flex items-start gap-4">
-                <div className="w-11 h-11 rounded-lg bg-[#e86a00]/10 text-[#e86a00] flex items-center justify-center shrink-0">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M9 18h6" />
-                    <path d="M10 22h4" />
-                    <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
-                  </svg>
+              {(card1Title || card1Description) && (
+                <div className="gsap-about-card-left h-full bg-white p-5 rounded-xl border border-gray-200 shadow-[0_6px_24px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.09)] hover:border-[#e86a00]/40 transition-colors transition-shadow duration-300 flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-lg bg-[#e86a00]/10 text-[#e86a00] flex items-center justify-center shrink-0">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 18h6" />
+                      <path d="M10 22h4" />
+                      <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-[15px] font-bold text-[#1e242b] leading-snug mb-1">
+                      {card1Title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed">
+                      {card1Description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-[#1e242b] leading-snug mb-1">
-                    Quality &amp; Technical Expertise
-                  </h3>
-                  <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed">
-                    Delivering precision-engineered solutions tailored to exacting customer
-                    tolerances.
-                  </p>
-                </div>
-              </div>
+              )}
 
-              <div className="gsap-about-card-right h-full bg-white p-5 rounded-xl border border-gray-200 shadow-[0_6px_24px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.09)] hover:border-[#e86a00]/40 transition-colors transition-shadow duration-300 flex items-start gap-4">
-                <div className="w-11 h-11 rounded-lg bg-[#e86a00]/10 text-[#e86a00] flex items-center justify-center shrink-0">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
+              {(card2Title || card2Description) && (
+                <div className="gsap-about-card-right h-full bg-white p-5 rounded-xl border border-gray-200 shadow-[0_6px_24px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.09)] hover:border-[#e86a00]/40 transition-colors transition-shadow duration-300 flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-lg bg-[#e86a00]/10 text-[#e86a00] flex items-center justify-center shrink-0">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-[15px] font-bold text-[#1e242b] leading-snug mb-1">
+                      {card2Title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed">
+                      {card2Description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-[#1e242b] leading-snug mb-1">
-                    Dependable Execution
-                  </h3>
-                  <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed">
-                    Cost competitiveness and reliable delivery schedules with rigorous inspection
-                    standards.
-                  </p>
-                </div>
-              </div>
+              )}
             </div>
           </div>
 

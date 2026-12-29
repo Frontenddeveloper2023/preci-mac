@@ -8,88 +8,42 @@ import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const JOB_OPENINGS = [
-  {
-    id: "cnc-vmc-operator",
-    title: "CNC / VMC Machine Operator",
-    department: "Manufacturing",
-    type: "Full-time",
-    experience: "1–3 Years Experience",
-    description:
-      "We are looking for a skilled CNC / VMC Machine Operator to operate and monitor CNC/VMC machines for precision component manufacturing while maintaining production quality and accuracy.",
-    responsibilities: [
-      "Operate CNC / VMC machines as per production requirements.",
-      "Read and interpret engineering drawings and technical specifications.",
-      "Perform machine setup, tool selection and basic adjustments.",
-      "Monitor machining operations and ensure dimensional accuracy.",
-      "Conduct routine machine checks and maintain workplace safety.",
-      "Coordinate with the production and quality teams.",
-    ],
-    qualifications: [
-      "ITI / Diploma in Mechanical Engineering or equivalent qualification.",
-      "1–3 years of relevant experience preferred.",
-      "Freshers with relevant technical knowledge may also apply.",
-    ],
-    skills: [
-      "Knowledge of CNC / VMC machine operations.",
-      "Ability to read engineering drawings.",
-      "Basic understanding of measuring instruments such as Vernier Calipers and Micrometers.",
-      "Knowledge of machining processes and production standards.",
-      "Attention to detail and problem-solving ability.",
-    ],
-    emailSubject: "Application for CNC / VMC Machine Operator Position",
-  },
-  {
-    id: "quality-control-inspector",
-    title: "Quality Control Inspector",
-    department: "Quality Assurance",
-    type: "Full-time",
-    experience: "1–3 Years Experience",
-    description:
-      "We are seeking a detail-oriented Quality Control Inspector to ensure that manufactured components meet specified quality standards, dimensional tolerances and customer requirements.",
-    responsibilities: [
-      "Inspect incoming raw materials and finished components.",
-      "Perform dimensional and visual inspections.",
-      "Read and interpret engineering drawings.",
-      "Use precision measuring instruments for inspection.",
-      "Maintain inspection reports and quality documentation.",
-      "Identify non-conforming products and coordinate corrective actions.",
-      "Support quality assurance processes and continuous improvement activities.",
-    ],
-    qualifications: [
-      "Diploma / B.E. in Mechanical Engineering or equivalent qualification.",
-      "1–3 years of experience in quality inspection or manufacturing preferred.",
-      "Knowledge of precision engineering and machining processes.",
-    ],
-    skills: [
-      "Knowledge of Vernier Calipers, Micrometers, Height Gauges and other measuring instruments.",
-      "Understanding of engineering drawings and dimensional tolerances.",
-      "Basic knowledge of ISO 9001 quality management systems.",
-      "Inspection reporting and documentation skills.",
-      "Good analytical and observation skills.",
-    ],
-    emailSubject: "Application for Quality Control Inspector Position",
-  },
-];
-
-export default function CareerPageContent() {
+export default function CareerPageContent({ introData, jobsData = [] }) {
   const containerRef = useRef(null);
   const [expandedJobId, setExpandedJobId] = useState(null);
+
+  const infoTag = introData?.infoTag || "";
+  const heading = introData?.heading || "";
+  const content = introData?.content || "";
+  const image = introData?.image || "";
+  const hasIntro = Boolean(infoTag || heading || content || image);
+
+  const growTag = introData?.growTag || "";
+  const growHeading = introData?.growHeading || "";
+  const growDescription = introData?.growDescription || "";
+  const hasGrow = Boolean(growTag || growHeading || growDescription);
+
+  const jobsTag = introData?.jobsTag || "";
+  const jobsHeading = introData?.jobsHeading || "";
+  const applyEmail = introData?.applyEmail || "careers@precimacengineering.com";
+  const jobs = Array.isArray(jobsData)
+    ? jobsData.map((j) => ({
+        ...j,
+        id: j._id || j.id,
+        responsibilities: Array.isArray(j.responsibilities) ? j.responsibilities : [],
+        qualifications: Array.isArray(j.qualifications) ? j.qualifications : [],
+        skills: Array.isArray(j.skills) ? j.skills : [],
+      }))
+    : [];
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(".gsap-career-intro", {
-        y: 26,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
+        y: 20,
+        duration: 0.6,
+        stagger: 0.08,
         ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-career-intro-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
+        clearProps: "transform",
       });
 
       gsap.from(".gsap-career-grow", {
@@ -131,10 +85,16 @@ export default function CareerPageContent() {
   return (
     <main ref={containerRef} className="font-main bg-white text-[#1e242b] overflow-x-clip">
       {/* Page Hero Banner */}
-      <section
-        className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: `url('${withBasePath("/images/Milestones4.jpg")}')` }}
-      >
+      <section className="relative bg-[#0b1120] text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden">
+        <img
+          src={withBasePath("/images/Milestones4.jpg")}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
           aria-hidden="true"
@@ -154,125 +114,142 @@ export default function CareerPageContent() {
       </section>
 
       {/* Careers Intro Section */}
-      <section className="gsap-career-intro-section relative bg-white pt-8 pb-12 sm:pt-10 sm:pb-14">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="gsap-career-intro flex items-center gap-2.5 mb-3">
-            <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
-              Careers at PRECI-MAC ENGINEERING ENTERPRISES
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-            {/* Left Column: Title & Description */}
-            <div className="lg:col-span-7 flex flex-col justify-between">
-              <h2 className="gsap-career-intro text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14171c] leading-tight mb-6">
-                Build Your Career. Be Part of Engineering Excellence.
-              </h2>
-
-              <div className="gsap-career-intro space-y-4 text-sm sm:text-base text-gray-600 leading-[1.8]">
-                <p>
-                  At <strong className="text-[#14171c] font-semibold">PRECI-MAC ENGINEERING ENTERPRISES</strong>, we believe that our people are the driving force behind our growth and success. Since our establishment in 2001, we have continuously focused on engineering excellence, quality, innovation and customer satisfaction.
-                </p>
-                <p>
-                  We provide an environment where knowledge, technical expertise and individual contributions are valued. Our commitment to quality and continuous improvement creates opportunities for individuals to learn, develop their skills and contribute to meaningful engineering work.
-                </p>
-                <p>
-                  Whether you are an experienced professional or a motivated individual beginning your career, we welcome passionate people who are eager to take on challenges, grow professionally and become part of our journey.
-                </p>
-              </div>
-            </div>
-
-            {/* Right Column: Aligned Image */}
-            <div className="lg:col-span-5">
-              <div className="gsap-career-intro relative h-full min-h-[260px] rounded-2xl overflow-hidden border border-gray-200 bg-[#14171c] shadow-lg">
-                <img
-                  src={withBasePath("/images/career.png")}
-                  alt="Engineering Excellence at PRECI-MAC Engineering Enterprises"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Grow With Us Section */}
-      <section className="gsap-career-grow-section relative bg-[#14171c] text-white pt-8 pb-12 sm:pt-10 sm:pb-14 overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 85% 25%, rgba(232, 120, 23, 0.14) 0%, transparent 45%)",
-          }}
-          aria-hidden="true"
-        />
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="gsap-career-grow flex items-center gap-2.5">
+      {hasIntro && (
+        <section className="gsap-career-intro-section relative bg-white pt-8 pb-12 sm:pt-10 sm:pb-14">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            {infoTag && (
+              <div className="gsap-career-intro flex items-center gap-2.5 mb-3">
                 <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
-                  Grow With Us
+                  {infoTag}
                 </span>
               </div>
-              <h2 className="gsap-career-grow text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                Your Skills. Your Passion. Our Growth Together.
-              </h2>
-              <p className="gsap-career-grow text-sm sm:text-base text-gray-300 leading-[1.8]">
-                We are always interested in connecting with talented, dedicated and enthusiastic individuals who share our passion for engineering and quality.
-              </p>
-              <p className="gsap-career-grow text-sm sm:text-base text-gray-300 leading-[1.8]">
-                Explore our current openings and take the next step towards building a rewarding career with PRECI-MAC ENGINEERING ENTERPRISES.
-              </p>
-            </div>
+            )}
 
-            <div className="lg:col-span-5 flex lg:justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  document
-                    .getElementById("current-openings")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="gsap-career-grow inline-flex items-center gap-3 rounded-full bg-[#E87817] hover:bg-[#cf6710] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider px-7 py-3.5 shadow-lg shadow-[#E87817]/30 transition-colors cursor-pointer"
-              >
-                <span>View Current Openings</span>
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+              {/* Left Column: Title & Description */}
+              <div className={`${image ? "lg:col-span-7" : "lg:col-span-12"} flex flex-col justify-between`}>
+                {heading && (
+                  <h2 className="gsap-career-intro text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14171c] leading-tight mb-6">
+                    {heading}
+                  </h2>
+                )}
+
+                {content && (
+                  <div
+                    className="gsap-career-intro space-y-4 text-sm sm:text-base text-gray-600 leading-[1.8] [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:text-[#14171c] [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-[#E87817] [&_a]:underline"
+                    dangerouslySetInnerHTML={{ __html: content }}
+                  />
+                )}
+              </div>
+
+              {/* Right Column: Aligned Image */}
+              {image && (
+                <div className="lg:col-span-5">
+                  <div className="gsap-career-intro relative h-full min-h-[260px] rounded-2xl overflow-hidden border border-gray-200 bg-[#14171c] shadow-lg">
+                    <img
+                      src={image}
+                      alt={heading || "Careers at PRECI-MAC"}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="sync"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* Grow With Us Section */}
+      {hasGrow && (
+        <section className="gsap-career-grow-section relative bg-[#14171c] text-white pt-8 pb-12 sm:pt-10 sm:pb-14 overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 85% 25%, rgba(232, 120, 23, 0.14) 0%, transparent 45%)",
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                {growTag && (
+                  <div className="gsap-career-grow flex items-center gap-2.5">
+                    <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                    <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
+                      {growTag}
+                    </span>
+                  </div>
+                )}
+                {growHeading && (
+                  <h2 className="gsap-career-grow text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    {growHeading}
+                  </h2>
+                )}
+                {growDescription && (
+                  <p className="gsap-career-grow text-sm sm:text-base text-gray-300 leading-[1.8] whitespace-pre-line">
+                    {growDescription}
+                  </p>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 flex lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById("current-openings")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="gsap-career-grow inline-flex items-center gap-3 rounded-full bg-[#E87817] hover:bg-[#cf6710] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider px-7 py-3.5 shadow-lg shadow-[#E87817]/30 transition-colors cursor-pointer"
+                >
+                  <span>View Current Openings</span>
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Current Job Openings Section */}
       <section id="current-openings" className="relative bg-[#f8f9fa] pt-8 pb-12 sm:pt-10 sm:pb-14 scroll-mt-24">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 sm:mb-10">
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
-                Opportunities
-              </span>
+          {(jobsTag || jobsHeading) && (
+            <div className="mb-8 sm:mb-10">
+              {jobsTag && (
+                <div className="flex items-center gap-2.5 mb-2">
+                  <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
+                    {jobsTag}
+                  </span>
+                </div>
+              )}
+              {jobsHeading && (
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#14171c]">
+                  {jobsHeading}
+                </h2>
+              )}
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#14171c]">
-              Current Job Openings
-            </h2>
-          </div>
+          )}
 
           <div className="gsap-career-jobs-list space-y-6">
-            {JOB_OPENINGS.map((job) => {
+            {jobs.map((job) => {
               const isExpanded = expandedJobId === job.id;
               return (
                 <article
@@ -375,29 +352,21 @@ export default function CareerPageContent() {
                           <p className="text-sm sm:text-base font-bold text-[#14171c]">
                             Share Your Updated Resume With Us
                           </p>
+                          {applyEmail && (
+                            <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
+                              Email:{" "}
+                              <a
+                                href={`mailto:${applyEmail}?subject=${encodeURIComponent(
+                                  job.emailSubject || `Application for ${job.title}`
+                                )}`}
+                                className="font-semibold text-[#E87817] hover:underline"
+                              >
+                                {applyEmail}
+                              </a>
+                            </p>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center gap-3 shrink-0">
-                          <a
-                            href={`mailto:careers@precimacengineering.com?subject=${encodeURIComponent(
-                              job.emailSubject
-                            )}`}
-                            className="inline-flex items-center gap-2 rounded-full bg-[#E87817] hover:bg-[#cf6710] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 shadow-sm shadow-[#E87817]/30 transition-colors"
-                          >
-                            <span>Send Resume</span>
-                            <svg
-                              className="w-4 h-4"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <line x1="7" y1="17" x2="17" y2="7" />
-                              <polyline points="7 7 17 7 17 17" />
-                            </svg>
-                          </a>
                           <Link
                             href="/contact"
                             className="inline-flex items-center gap-2 rounded-full bg-[#14171c] hover:bg-[#E87817] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 transition-colors"

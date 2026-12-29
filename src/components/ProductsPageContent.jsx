@@ -4,15 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PRODUCTS } from "@/data/products";
 import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ProductsPageContent() {
+export default function ProductsPageContent({ introData, productsData = [] }) {
   const containerRef = useRef(null);
-  const displayProducts = PRODUCTS.slice(0, 8);
+  const displayProducts = Array.isArray(productsData) ? productsData : [];
   const [selectedIndex, setSelectedIndex] = useState(null);
+
+  const infoTag = introData?.infoTag || "";
+  const heading = introData?.heading || "";
+  const content = introData?.content || "";
+  const tagline = introData?.tagline || "";
+  const galleryTag = introData?.galleryTag || "";
+  const galleryHeading = introData?.galleryHeading || "";
+  const hasIntro = Boolean(infoTag || heading || content || tagline);
 
   const selectedProduct =
     selectedIndex !== null ? displayProducts[selectedIndex] : null;
@@ -32,17 +39,11 @@ export default function ProductsPageContent() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(".gsap-prodpage-intro", {
-        y: 26,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
+        y: 20,
+        duration: 0.6,
+        stagger: 0.08,
         ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-prodpage-intro-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
+        clearProps: "transform",
       });
 
       gsap.from(".gsap-prod-card", {
@@ -69,10 +70,16 @@ export default function ProductsPageContent() {
   return (
     <main ref={containerRef} className="font-main bg-white text-[#1e242b] overflow-x-clip">
       {/* Page Hero Banner */}
-      <section
-        className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: `url('${withBasePath("/images/Milestones1.jpg")}')` }}
-      >
+      <section className="relative bg-[#0b1120] text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden">
+        <img
+          src={withBasePath("/images/Milestones1.jpg")}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
           aria-hidden="true"
@@ -92,53 +99,65 @@ export default function ProductsPageContent() {
       </section>
 
       {/* Our Products Intro Section */}
-      <section className="gsap-prodpage-intro-section relative bg-[#f8f9fa] pt-8 pb-12 sm:pt-10 sm:pb-14 border-b border-gray-200/80">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="gsap-prodpage-intro inline-flex items-center gap-2.5 mb-3">
-              <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
-                Our Products
-              </span>
-              <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+      {hasIntro && (
+        <section className="gsap-prodpage-intro-section relative bg-[#f8f9fa] pt-8 pb-12 sm:pt-10 sm:pb-14 border-b border-gray-200/80">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto text-center">
+              {infoTag && (
+                <div className="gsap-prodpage-intro inline-flex items-center gap-2.5 mb-3">
+                  <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E87817]">
+                    {infoTag}
+                  </span>
+                  <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                </div>
+              )}
+
+              {heading && (
+                <h2 className="gsap-prodpage-intro text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14171c] leading-tight mb-6">
+                  {heading}
+                </h2>
+              )}
+
+              {content && (
+                <div
+                  className="gsap-prodpage-intro space-y-3.5 text-sm sm:text-base text-gray-600 leading-[1.8] [&_p]:mb-3.5 [&_p:last-child]:mb-0 [&_strong]:text-[#14171c] [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-[#E87817] [&_a]:underline"
+                  dangerouslySetInnerHTML={{ __html: content }}
+                />
+              )}
+
+              {tagline && (
+                <p className="gsap-prodpage-intro mt-6 inline-block text-sm sm:text-base font-bold text-[#E87817] border-b-2 border-[#E87817] pb-1">
+                  {tagline}
+                </p>
+              )}
             </div>
-
-            <h2 className="gsap-prodpage-intro text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14171c] leading-tight mb-6">
-              Precision-Engineered Components. Quality You Can Trust.
-            </h2>
-
-            <div className="gsap-prodpage-intro space-y-3.5 text-sm sm:text-base text-gray-600 leading-[1.8]">
-              <p>
-                At <strong className="text-[#14171c] font-semibold">PRECI-MAC ENGINEERING ENTERPRISES</strong>, we specialise in the manufacture and supply of a diverse range of precision-machined components and engineering products. Our product portfolio includes castings, forgings, hydraulic components and specialised metal components designed to meet varied industrial requirements.
-              </p>
-              <p>
-                With a focus on precision, material quality and reliable performance, we strive to deliver products that meet customer specifications and industry standards. Explore our product gallery to discover our range of engineering components and manufacturing capabilities.
-              </p>
-            </div>
-
-            <p className="gsap-prodpage-intro mt-6 inline-block text-sm sm:text-base font-bold text-[#E87817] border-b-2 border-[#E87817] pb-1">
-              Quality in Every Component. Precision in Every Detail.
-            </p>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Products Grid Section (Exact Home Page Product UI, up to 10 products) */}
+      {/* Products Grid Section */}
       <section className="relative pt-10 pb-14 sm:pt-14 sm:pb-20 bg-white text-[#1e242b] overflow-hidden">
         <div className="relative z-10 max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-[30px]">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-            <span className="inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] mb-2">
-              PRECISION MACHINED SOLUTIONS 
-            </span>
-            <h2 className="text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-black leading-tight">
-              Precision Components for Industrial Excellence
-            </h2>
-          </div>
+          {(galleryTag || galleryHeading) && (
+            <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+              {galleryTag && (
+                <span className="inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817] mb-2">
+                  {galleryTag}
+                </span>
+              )}
+              {galleryHeading && (
+                <h2 className="text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] font-bold tracking-tight text-black leading-tight">
+                  {galleryHeading}
+                </h2>
+              )}
+            </div>
+          )}
 
           <div className="gsap-prod-grid grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {displayProducts.map((product, idx) => (
               <div
-                key={product.id}
+                key={product._id || product.id || idx}
                 role="button"
                 tabIndex={0}
                 onClick={() => setSelectedIndex(idx)}
@@ -179,12 +198,13 @@ export default function ProductsPageContent() {
                 <img
                   src={product.image}
                   alt={product.name}
-                  loading="lazy"
+                  loading={idx < 4 ? "eager" : "lazy"}
+                  decoding={idx < 4 ? "sync" : "async"}
                   className="w-full h-auto sm:h-full object-contain object-top sm:object-center p-0 sm:p-4 transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="gsap-prod-title opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-6 pointer-events-none relative sm:absolute sm:inset-x-0 sm:bottom-0 bg-[#E87817] px-3.5 py-2 text-center shadow-md">
                   <h3 className="text-xs sm:text-sm font-semibold text-white leading-tight">
-                    Product Name
+                    {product.name}
                   </h3>
                 </div>
               </div>
@@ -212,7 +232,7 @@ export default function ProductsPageContent() {
                   Our Products
                 </p>
                 <h3 className="text-base sm:text-lg font-bold text-white">
-                  Product Name
+                  {selectedProduct.name}
                 </h3>
               </div>
               <button

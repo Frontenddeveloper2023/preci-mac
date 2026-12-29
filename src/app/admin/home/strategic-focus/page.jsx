@@ -6,6 +6,8 @@ import {
   useGetHomeContentQuery,
   useUpdateHomeSectionMutation,
 } from "@/lib/Redux/homeApi";
+import { AdminFormSkeleton } from "@/components/common/AdminSkeleton";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 const PILLAR_SLOTS = [
   { number: "01", title: "Customer Experience" },
@@ -82,15 +84,16 @@ export default function AdminHomeStrategicFocusPage() {
     if (errorMsg) setErrorMsg("");
   };
 
-  const handleImageFile = (file) => {
+  const handleImageFile = async (file) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImage(reader.result);
-      if (savedMsg) setSavedMsg("");
-      if (errorMsg) setErrorMsg("");
-    };
-    reader.readAsDataURL(file);
+    if (savedMsg) setSavedMsg("");
+    if (errorMsg) setErrorMsg("");
+    try {
+      const url = await uploadImageFile(file);
+      setImage(url);
+    } catch (err) {
+      setErrorMsg(err?.message || "Unable to upload image right now.");
+    }
   };
 
   const handleReset = () => {
@@ -121,11 +124,7 @@ export default function AdminHomeStrategicFocusPage() {
   };
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-gray-200/80 bg-white p-8 text-sm text-gray-500">
-        Loading Strategic Focus section...
-      </div>
-    );
+    return <AdminFormSkeleton cardCount={4} />;
   }
 
   return (

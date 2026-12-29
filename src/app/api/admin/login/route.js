@@ -1,6 +1,9 @@
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import { AdminAccount } from "../../../../../server/models/AdminAccount";
 
 function safeEqual(a, b) {
   const bufA = Buffer.from(String(a || ""), "utf8");
@@ -34,8 +37,21 @@ export async function POST(request) {
       );
     }
 
-    const validUser = safeEqual(username, adminUsername);
-    const validPass = safeEqual(password, adminPassword);
+    await connectDB();
+    const dbAdmin = await AdminAccount.findOne({ key: "primary-admin" }).lean();
+
+    let validUser = false;
+    let validPass = false;
+    let resolvedUsername = adminUsername;
+
+    if (dbAdmin && dbAdmin.passwordHash) {
+      resolvedUsername = dbAdmin.username || adminUsername;
+      validUser = safeEqual(username, resolvedUsername);
+      validPass = validUser ? await bcrypt.compare(password, dbAdmin.passwordHash) : false;
+    } else {
+      validUser = safeEqual(username, adminUsername);
+      validPass = safeEqual(password, adminPassword);
+    }
 
     if (!validUser || !validPass) {
       return NextResponse.json(
@@ -45,14 +61,14 @@ export async function POST(request) {
     }
 
     const token = jwt.sign(
-      { username: adminUsername, role: "admin" },
+      { username: resolvedUsername, role: "admin" },
       jwtSecret,
       { expiresIn: "1d" }
     );
 
     const response = NextResponse.json({
       success: true,
-      user: { username: adminUsername, role: "admin" },
+      user: { username: resolvedUsername, role: "admin" },
       token,
     });
 
@@ -73,4 +89,3 @@ export async function POST(request) {
     );
   }
 }
-

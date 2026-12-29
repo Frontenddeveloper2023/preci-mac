@@ -16,6 +16,8 @@ import {
   useGetHomeContentQuery,
   useUpdateHomeSectionMutation,
 } from "@/lib/Redux/homeApi";
+import { AdminFormSkeleton } from "@/components/common/AdminSkeleton";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 const EMPTY_HEADER = { infoTag: "", heading: "", description: "" };
 
@@ -83,28 +85,27 @@ export default function AdminHomeCustomersPage() {
     if (errorMsg) setErrorMsg("");
   };
 
-  const handleUploadFiles = (rowKey, fileList) => {
+  const handleUploadFiles = async (rowKey, fileList) => {
     const files = Array.from(fileList || []);
     if (!files.length) return;
+    if (savedMsg) setSavedMsg("");
+    if (errorMsg) setErrorMsg("");
 
-    Promise.all(
-      files.map(
-        (file, idx) =>
-          new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve({
-                id: `${Date.now()}-${idx}`,
-                name: file.name.replace(/\.[^/.]+$/, ""),
-                src: reader.result,
-              });
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((added) => {
+    try {
+      const added = await Promise.all(
+        files.map(async (file, idx) => {
+          const src = await uploadImageFile(file);
+          return {
+            id: `${Date.now()}-${idx}`,
+            name: file.name.replace(/\.[^/.]+$/, ""),
+            src,
+          };
+        })
+      );
       setRows((prev) => ({ ...prev, [rowKey]: [...prev[rowKey], ...added] }));
-      if (savedMsg) setSavedMsg("");
-    });
+    } catch (err) {
+      setErrorMsg(err?.message || "Unable to upload one or more images.");
+    }
   };
 
   const removeLogo = (rowKey, id) => {
@@ -309,11 +310,7 @@ export default function AdminHomeCustomersPage() {
   };
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-gray-200/80 bg-white p-8 text-sm text-gray-500">
-        Loading customers section...
-      </div>
-    );
+    return <AdminFormSkeleton cardCount={2} />;
   }
 
   return (

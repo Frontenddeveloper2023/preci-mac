@@ -9,13 +9,18 @@ import {
   CheckCircle2,
   ImagePlus,
   AlertCircle,
+  Pencil,
 } from "lucide-react";
 import {
   useGetHomeContentQuery,
   useUpdateHomeSectionMutation,
 } from "@/lib/Redux/homeApi";
+import { AdminFormSkeleton } from "@/components/common/AdminSkeleton";
+import CapabilityCardModal from "./components/CapabilityCardModal";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 const EMPTY_HEADER = { infoTag: "", heading: "", description: "" };
+const EMPTY_CARD = { id: null, title: "", description: "", image: "" };
 
 function normalizeCapabilities(data) {
   return {
@@ -44,11 +49,17 @@ export default function AdminHomeCapabilitiesPage() {
     }),
   });
   const [updateSection, { isLoading: saving }] = useUpdateHomeSectionMutation();
+
   const [initialData, setInitialData] = useState({ header: EMPTY_HEADER, items: [] });
   const [header, setHeader] = useState(EMPTY_HEADER);
   const [items, setItems] = useState([]);
   const [savedMsg, setSavedMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Popup modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null); // null = Add new card
+  const [draftCard, setDraftCard] = useState(EMPTY_CARD);
 
   useEffect(() => {
     if (!fetchedData) return;
@@ -71,27 +82,50 @@ export default function AdminHomeCapabilitiesPage() {
     if (errorMsg) setErrorMsg("");
   };
 
-  const handleItemChange = (id, field, value) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
-    );
+  const openAddModal = () => {
+    setEditingIndex(null);
+    setDraftCard({ ...EMPTY_CARD, id: Date.now() });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (idx) => {
+    setEditingIndex(idx);
+    setDraftCard({ ...items[idx] });
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditingIndex(null);
+    setDraftCard(EMPTY_CARD);
+  };
+
+  const handleDraftImageFile = async (file) => {
+    if (!file) return;
+    if (errorMsg) setErrorMsg("");
+    try {
+      const url = await uploadImageFile(file);
+      setDraftCard((prev) => ({ ...prev, image: url }));
+    } catch (err) {
+      setErrorMsg(err?.message || "Unable to upload image right now.");
+    }
+  };
+
+  const saveCardFromModal = (e) => {
+    e.preventDefault();
+    if (!draftCard.title.trim()) return;
+
+    setItems((prev) => {
+      if (editingIndex === null) {
+        return [...prev, { ...draftCard, title: draftCard.title.trim() }];
+      }
+      return prev.map((item, i) =>
+        i === editingIndex ? { ...draftCard, title: draftCard.title.trim() } : item
+      );
+    });
     if (savedMsg) setSavedMsg("");
     if (errorMsg) setErrorMsg("");
-  };
-
-  const handleImageFile = (id, file) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => handleItemChange(id, "image", reader.result);
-    reader.readAsDataURL(file);
-  };
-
-  const addItem = () => {
-    setItems((prev) => [
-      ...prev,
-      { id: Date.now(), title: "", description: "", image: "" },
-    ]);
-    if (savedMsg) setSavedMsg("");
+    closeModal();
   };
 
   const removeItem = (id) => {
@@ -120,7 +154,10 @@ export default function AdminHomeCapabilitiesPage() {
           image,
         })),
       };
-      const updated = await updateSection({ section: "capabilities", data: payload }).unwrap();
+      const updated = await updateSection({
+        section: "capabilities",
+        data: payload,
+      }).unwrap();
       const normalized = normalizeCapabilities(updated);
       setInitialData(normalized);
       setHeader(normalized.header);
@@ -132,11 +169,7 @@ export default function AdminHomeCapabilitiesPage() {
   };
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-gray-200/80 bg-white p-8 text-sm text-gray-500">
-        Loading capabilities section...
-      </div>
-    );
+    return <AdminFormSkeleton cardCount={4} />;
   }
 
   return (
@@ -151,6 +184,7 @@ export default function AdminHomeCapabilitiesPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Section Header Card */}
         <div className="rounded-2xl border border-gray-200/80 bg-[#FFFFFF] p-5 sm:p-7 shadow-[0_2px_10px_rgba(21,24,29,0.05)] space-y-5">
           <p className="text-xs font-bold uppercase tracking-wider text-[#F28C28]">
             Section Header
@@ -216,6 +250,7 @@ export default function AdminHomeCapabilitiesPage() {
           </div>
         </div>
 
+        {/* Capability Cards Grid */}
         <div className="rounded-2xl border border-gray-200/80 bg-[#FFFFFF] p-5 sm:p-7 shadow-[0_2px_10px_rgba(21,24,29,0.05)] space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -223,13 +258,13 @@ export default function AdminHomeCapabilitiesPage() {
                 Capability Cards ({items.length})
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Upload image, edit title &amp; description for each capability card.
+                Click &ldquo;Add Card&rdquo; or &ldquo;Edit&rdquo; to open the popup editor.
               </p>
             </div>
 
             <button
               type="button"
-              onClick={addItem}
+              onClick={openAddModal}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#15181D] hover:bg-[#F28C28] px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
             >
               <Plus size={15} aria-hidden="true" />
@@ -242,85 +277,61 @@ export default function AdminHomeCapabilitiesPage() {
               No capability cards yet. Click &ldquo;Add Card&rdquo; to create one.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-gray-200 bg-[#F3F5F9]/40 p-4 space-y-3"
+                  className="group rounded-xl border border-gray-200 bg-white overflow-hidden shadow-[0_2px_8px_rgba(21,24,29,0.04)] flex flex-col"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#15181D]">
-                      Card {idx + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      aria-label={`Remove Card ${idx + 1}`}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                      <span>Remove</span>
-                    </button>
-                  </div>
-
-                  <label className="group relative flex h-36 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-white hover:border-[#F28C28] transition-colors">
+                  <div className="h-32 w-full bg-[#F3F5F9] overflow-hidden flex items-center justify-center">
                     {item.image ? (
-                      <>
-                        <img
-                          src={item.image}
-                          alt={item.title || `Capability ${idx + 1}`}
-                          className="h-full w-full object-cover"
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-xs font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                          Change Image
-                        </span>
-                      </>
+                      <img
+                        src={item.image}
+                        alt={item.title || `Capability ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
-                      <span className="flex flex-col items-center gap-1.5 text-gray-400">
-                        <ImagePlus size={22} aria-hidden="true" />
-                        <span className="text-xs font-medium">Upload Image</span>
-                      </span>
+                      <ImagePlus size={22} className="text-gray-300" aria-hidden="true" />
                     )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleImageFile(item.id, e.target.files?.[0])}
-                    />
-                  </label>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">
-                      Title
-                    </label>
-                    <input
-                      type="text"
-                      value={item.title}
-                      onChange={(e) => handleItemChange(item.id, "title", e.target.value)}
-                      placeholder="Enter card title"
-                      required
-                      className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-[#15181D] placeholder:text-gray-400 focus:border-[#F28C28] focus:outline-none transition-colors"
-                    />
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">
-                      Description
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={item.description}
-                      onChange={(e) => handleItemChange(item.id, "description", e.target.value)}
-                      placeholder="Short description..."
-                      required
-                      className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-[#15181D] placeholder:text-gray-400 focus:border-[#F28C28] focus:outline-none transition-colors resize-y"
-                    />
+                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#15181D] truncate">
+                        {item.title || `Card ${idx + 1}`}
+                      </h3>
+                      <p className="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">
+                        {item.description || "No description"}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(idx)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#15181D] hover:bg-[#F28C28] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                      >
+                        <Pencil size={12} aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        aria-label={`Remove ${item.title || `Card ${idx + 1}`}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={12} aria-hidden="true" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           )}
 
+          {/* Save Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-gray-100">
             <div className="min-h-[20px]">
               {savedMsg && (
@@ -359,6 +370,19 @@ export default function AdminHomeCapabilitiesPage() {
           </div>
         </div>
       </form>
+
+      {/* Add / Edit Card Popup Modal */}
+      <CapabilityCardModal
+        open={modalOpen}
+        editingIndex={editingIndex}
+        draftCard={draftCard}
+        onChangeDraft={(field, value) =>
+          setDraftCard((prev) => ({ ...prev, [field]: value }))
+        }
+        onSelectImage={handleDraftImageFile}
+        onClose={closeModal}
+        onSubmit={saveCardFromModal}
+      />
     </div>
   );
 }

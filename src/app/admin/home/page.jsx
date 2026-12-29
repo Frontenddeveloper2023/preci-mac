@@ -17,6 +17,7 @@ import {
   useGetHomeContentQuery,
   useToggleHomeSectionVisibilityMutation,
 } from "@/lib/Redux/homeApi";
+import { HomeCardsSkeleton } from "@/components/common/AdminSkeleton";
 
 const HOME_SECTIONS = [
   {
@@ -71,7 +72,7 @@ const HOME_SECTIONS = [
 ];
 
 export default function AdminHomePage() {
-  const { data: homeContent, isLoading } = useGetHomeContentQuery();
+  const { data: homeContent, isLoading, isFetching } = useGetHomeContentQuery();
   const [toggleVisibility, { isLoading: isToggling }] =
     useToggleHomeSectionVisibilityMutation();
 
@@ -88,12 +89,8 @@ export default function AdminHomePage() {
 
   const visibleCount = HOME_SECTIONS.filter((s) => isSectionVisible(s.key)).length;
 
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-gray-200/80 bg-white p-8 text-sm text-gray-500">
-        Loading home sections...
-      </div>
-    );
+  if (isLoading || (isFetching && !homeContent)) {
+    return <HomeCardsSkeleton />;
   }
 
   return (

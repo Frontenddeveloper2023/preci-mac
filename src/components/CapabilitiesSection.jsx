@@ -7,64 +7,12 @@ import { withBasePath } from "@/lib/basePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CAPABILITIES = [
-  {
-    title: "Steel Castings",
-    description:
-      "High-strength industrial steel castings engineered for heavy-duty mechanical applications and demanding environments.",
-    image: withBasePath("/images/c1.jpg"),
-  },
-  {
-    title: "Investment Castings",
-    description:
-      "Precision investment castings delivering intricate geometries, smooth surface finishes, and tight dimensional tolerances.",
-    image: withBasePath("/images/c2.jpg"),
-  },
-  {
-    title: "Hot & Cold Forgings",
-    description:
-      "Durable forged components with superior grain structure and mechanical strength for automotive and industrial systems.",
-    image: withBasePath("/images/c3.jpg"),
-  },
-  {
-    title: "Gravity Die Castings",
-    description:
-      "Consistent, repeatable gravity die castings produced with custom moulds for reliable structural performance.",
-    image: withBasePath("/images/c4.jpg"),
-  },
-  {
-    title: "Aluminium & Special Alloys",
-    description:
-      "Lightweight, corrosion-resistant aluminium and special alloy parts crafted to exacting metallurgical standards.",
-    image: withBasePath("/images/c5.jpg"),
-  },
-  {
-    title: "Precision Machined Components",
-    description:
-      "CNC-turned and milled components manufactured to micron-level accuracy for global industrial OEMs.",
-    image: withBasePath("/images/c6.jpg"),
-  },
-  {
-    title: "Hydraulic Gear Pump Covers",
-    description:
-      "High-precision hydraulic gear pump end covers engineered for leak-free sealing and long service life.",
-    image: withBasePath("/images/c7.jpg"),
-  },
-  {
-    title: "Grey Iron Castings",
-    description:
-      "Vibration-damping grey iron castings offering excellent machinability and wear resistance.",
-    image: withBasePath("/images/c8.jpg"),
-  },
-  {
-    title: "SG Iron Castings",
-    description:
-      "Spheroidal graphite iron castings combining high tensile strength with superior ductility and impact resistance.",
-    image: withBasePath("/images/c1.jpg"),
-  },
-];
+export default function CapabilitiesSection({ data }) {
+  const infoTag = data?.infoTag || "";
+  const heading = data?.heading || "";
+  const description = data?.description || "";
+  const items = Array.isArray(data?.items) ? data.items : [];
 
-export default function CapabilitiesSection() {
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
 
@@ -141,16 +89,21 @@ export default function CapabilitiesSection() {
       />  <div className="max-w-[1320px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl xl:max-w-none mx-auto mb-12 sm:mb-16">
-          <span className="gsap-cap-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
-            Diverse Applications
-          </span>
-          <h2 className="gsap-cap-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] xl:whitespace-nowrap font-bold tracking-tight text-black leading-tight mb-3">
-            Our Manufacturing Capabilities
-          </h2>
-          <p className="gsap-cap-header text-sm sm:text-base text-gray-800 leading-relaxed">
-            We offer a diverse range of engineering products and material solutions to meet different industrial requirements.
-
-          </p>
+          {infoTag && (
+            <span className="gsap-cap-header inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#E87817] mb-2">
+              {infoTag}
+            </span>
+          )}
+          {heading && (
+            <h2 className="gsap-cap-header text-xl sm:text-2xl lg:text-[32px] 2xl:text-[36px] xl:whitespace-nowrap font-bold tracking-tight text-black leading-tight mb-3">
+              {heading}
+            </h2>
+          )}
+          {description && (
+            <p className="gsap-cap-header text-sm sm:text-base text-gray-800 leading-relaxed">
+              {description}
+            </p>
+          )}
         </div>
 
         {/* Mobile Slider / Desktop 3-Column Service Cards Grid */}
@@ -158,9 +111,9 @@ export default function CapabilitiesSection() {
           ref={gridRef}
           className="gsap-cap-grid flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-8"
         >
-          {CAPABILITIES.map((item) => (
+          {items.map((item, itemIdx) => (
             <div
-              key={item.title}
+              key={item._id || item.id || `${item.title}-${itemIdx}`}
               onMouseEnter={(e) => {
                 const balloon = e.currentTarget.querySelector(".gsap-cap-balloon");
                 const chars = e.currentTarget.querySelectorAll(".gsap-cap-wave-char");

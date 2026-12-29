@@ -66,6 +66,7 @@ const HomeContentSchema = new mongoose.Schema(
       heading: { type: String, default: "", trim: true },
       description: { type: String, default: "", trim: true },
       showCount: { type: Number, default: 8, min: 1, max: 50 },
+      selectedProductIds: { type: [String], default: [] },
     },
     strategicFocus: {
       isVisible: { type: Boolean, default: true },
@@ -93,6 +94,13 @@ const HomeContentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+if (
+  mongoose.models.HomeContent &&
+  !mongoose.models.HomeContent.schema.path("productsSection.selectedProductIds")
+) {
+  delete mongoose.models.HomeContent;
+}
 
 export const HomeContent =
   mongoose.models.HomeContent ||

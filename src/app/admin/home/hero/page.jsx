@@ -6,6 +6,7 @@ import {
   useGetHomeContentQuery,
   useUpdateHomeSectionMutation,
 } from "@/lib/Redux/homeApi";
+import { AdminFormSkeleton } from "@/components/common/AdminSkeleton";
 
 const EMPTY_HERO = {
   infoTag: "",
@@ -81,11 +82,7 @@ export default function AdminHeroSectionPage() {
   };
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-gray-200/80 bg-white p-8 text-sm text-gray-500">
-        Loading hero section...
-      </div>
-    );
+    return <AdminFormSkeleton withPreview />;
   }
 
   return (

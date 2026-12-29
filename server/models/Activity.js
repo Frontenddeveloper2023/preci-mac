@@ -10,7 +10,7 @@ const ActivityPhotoSchema = new mongoose.Schema(
 
 const ActivityVideoSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true, trim: true },
+    title: { type: String, default: "", trim: true },
     duration: { type: String, default: "", trim: true },
     src: { type: String, required: true, trim: true },
   },
@@ -63,6 +63,13 @@ const ActivitySchema = new mongoose.Schema(
 
 // Always fast for sorting recent posts first
 ActivitySchema.index({ date: -1, createdAt: -1 });
+
+if (
+  mongoose.models.Activity &&
+  mongoose.models.Activity.schema.path("videos")?.schema?.path("title")?.isRequired
+) {
+  delete mongoose.models.Activity;
+}
 
 export const Activity =
   mongoose.models.Activity || mongoose.model("Activity", ActivitySchema);

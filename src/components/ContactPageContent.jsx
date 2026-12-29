@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { withBasePath } from "@/lib/basePath";
+import SendButton from "@/components/SendButton";
 
 const CAPTCHA_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
 
@@ -14,7 +15,19 @@ function createCaptchaCode(length = 6) {
   return code;
 }
 
-export default function ContactPageContent() {
+export default function ContactPageContent({ contactData }) {
+  const infoTag = contactData?.infoTag || "";
+  const heading = contactData?.heading || "";
+  const sideHeading = contactData?.sideHeading || "";
+  const sideDescription = contactData?.sideDescription || "";
+  const address = contactData?.address || "";
+  const phone = contactData?.phone || "";
+  const mobiles = Array.isArray(contactData?.mobiles) ? contactData.mobiles : [];
+  const whatsapp = contactData?.whatsapp || "";
+  const emails = Array.isArray(contactData?.emails) ? contactData.emails : [];
+  const gstNo = contactData?.gstNo || "";
+  const whatsappDigits = whatsapp.replace(/[^\d]/g, "");
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -23,6 +36,8 @@ export default function ContactPageContent() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [captchaCode, setCaptchaCode] = useState(() => createCaptchaCode());
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaError, setCaptchaError] = useState("");
@@ -78,25 +93,46 @@ export default function ContactPageContent() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSend = async () => {
     if (captchaInput.trim().toLowerCase() !== captchaCode.toLowerCase()) {
-      setCaptchaError("Incorrect CAPTCHA code. Please try again.");
+      const msg = "Incorrect CAPTCHA code. Please try again.";
+      setCaptchaError(msg);
       setCaptchaCode(createCaptchaCode());
       setCaptchaInput("");
-      return;
+      throw new Error(msg);
     }
     setCaptchaError("");
-    setSubmitted(true);
+    setSubmitError("");
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(withBasePath("/api/contact/enquiries"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Unable to send your message right now.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <main className="font-main bg-white text-[#1e242b]">
       {/* Page Hero Banner */}
-      <section
-        className="relative bg-cover bg-center bg-no-repeat text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden"
-        style={{ backgroundImage: `url('${withBasePath("/images/contact.jpg")}')` }}
-      >
+      <section className="relative bg-[#0b1120] text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden">
+        <img
+          src={withBasePath("/images/contact.jpg")}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute inset-0 bg-[#0b1120]/75"
           aria-hidden="true"
@@ -124,17 +160,19 @@ export default function ContactPageContent() {
               <div className="flex items-center gap-2.5 mb-3">
                 <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817]">
-                  KEEP IN TOUCH
+                  {infoTag}
                 </span>
               </div>
             <h2 className="gsap-team-intro text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5">
-                Get In Touch With Our
-                <br className="hidden sm:block" /> Engineering Team
+                {heading}
               </h2>
 
               {submitted ? (
                 <div className="rounded-3xl bg-[#fff7ed] border border-[#E87817]/30 p-8 text-center sm:text-left">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#E87817] text-white mb-4">
+                  <div
+                    data-send-target
+                    className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#E87817] text-white mb-4"
+                  >
                     <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
@@ -156,7 +194,7 @@ export default function ContactPageContent() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                <form onSubmit={(e) => e.preventDefault()} className="space-y-4 sm:space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <input
                       type="text"
@@ -245,19 +283,17 @@ export default function ContactPageContent() {
                     )}
                   </div>
 
+                  {submitError && (
+                    <p className="text-xs font-medium text-red-600 pl-2" role="alert">
+                      {submitError}
+                    </p>
+                  )}
+
                   <div className="pt-2">
-                    <button
-                      type="submit"
-                      className="group inline-flex items-center gap-4 rounded-full bg-[#E87817] hover:bg-[#d1680f] text-white font-bold uppercase tracking-wider text-xs sm:text-sm pl-7 pr-2 py-2 shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer"
-                    >
-                      <span>SUBMIT NOW</span>
-                      <span className="w-10 h-10 rounded-full bg-[#14171c] text-white flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <line x1="7" y1="17" x2="17" y2="7" />
-                          <polyline points="7 7 17 7 17 17" />
-                        </svg>
-                      </span>
-                    </button>
+                    <SendButton
+                      onSend={handleSend}
+                      onSuccess={() => setSubmitted(true)}
+                    />
                   </div>
                 </form>
               )}
@@ -266,109 +302,112 @@ export default function ContactPageContent() {
             {/* Right Column: Contact Information */}
             <div className="lg:col-span-5 lg:pl-4 space-y-7">
               <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#14171c]"></h3>
-            <h2 className="gsap-team-intro text-xl sm:text-2xl lg:text-[25px] xl:text-[30px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5">
-                  Contact Information
+                <h2 className="gsap-team-intro text-xl sm:text-2xl lg:text-[25px] xl:text-[30px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5">
+                  {sideHeading}
                 </h2>
-                <p className="mt-3 text-sm text-gray-600 leading-relaxed">
-                  Reach out to PRECI-MAC ENGINEERING ENTERPRISES at our Bengaluru
-                  manufacturing facility for enquiries, quotes, and technical support.
-                </p>
+                {sideDescription && (
+                  <p className="mt-3 text-sm text-gray-600 leading-relaxed">
+                    {sideDescription}
+                  </p>
+                )}
               </div>
 
               {/* Location */}
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Location</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    Shed No B-57, KSSIDC Industrial Estate,
-                    <br />
-                    Kumbalagodu, Bengaluru - 560074,
-                    <br />
-                    Karnataka, India
-                  </p>
-                </div>
-              </div>
-
-              {/* Phone & WhatsApp */}
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Phone</h3>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>
-                      <span className="font-semibold text-[#1e242b]">Phone:</span>{" "}
-                      <a href="tel:+918028437343" className="hover:text-[#E87817] transition-colors">
-                        +91 80-28437343
-                      </a>
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#1e242b]">Mobile:</span>{" "}
-                      <a href="tel:+919740334343" className="hover:text-[#E87817] transition-colors">
-                        +91 9740334343
-                      </a>{" "}
-                      /{" "}
-                      <a href="tel:+919884492151" className="hover:text-[#E87817] transition-colors">
-                        +91 9884492151
-                      </a>
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#1e242b]">WhatsApp:</span>{" "}
-                      <a
-                        href="https://wa.me/919740334343"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[#E87817] transition-colors"
-                      >
-                        +91 9740 33 43 43
-                      </a>
+              {address && (
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Location</h3>
+                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
+                      {address}
                     </p>
                   </div>
                 </div>
-              </div>
+              )}
+
+              {/* Phone & WhatsApp */}
+              {(phone || mobiles.length > 0 || whatsapp) && (
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Phone</h3>
+                    <div className="text-sm text-gray-600 space-y-1">
+                      {phone && (
+                        <p>
+                          <span className="font-semibold text-[#1e242b]">Phone:</span>{" "}
+                          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="hover:text-[#E87817] transition-colors">
+                            {phone}
+                          </a>
+                        </p>
+                      )}
+                      {mobiles.length > 0 && (
+                        <p>
+                          <span className="font-semibold text-[#1e242b]">Mobile:</span>{" "}
+                          {mobiles.map((num, idx) => (
+                            <span key={`${num}-${idx}`}>
+                              {idx > 0 && " / "}
+                              <a href={`tel:${num.replace(/[^\d+]/g, "")}`} className="hover:text-[#E87817] transition-colors">
+                                {num}
+                              </a>
+                            </span>
+                          ))}
+                        </p>
+                      )}
+                      {whatsapp && (
+                        <p>
+                          <span className="font-semibold text-[#1e242b]">WhatsApp:</span>{" "}
+                          <a
+                            href={`https://wa.me/${whatsappDigits}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-[#E87817] transition-colors"
+                          >
+                            {whatsapp}
+                          </a>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Email & GST */}
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                    <polyline points="22,6 12,13 2,6" />
-                  </svg>
+              {(emails.length > 0 || gstNo) && (
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-full border border-[#E87817] text-[#E87817] flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Email &amp; GST</h3>
+                    <div className="text-sm text-gray-600 space-y-1">
+                      {emails.map((email, idx) => (
+                        <p key={`${email}-${idx}`}>
+                          <a href={`mailto:${email}`} className="hover:text-[#E87817] transition-colors">
+                            {email}
+                          </a>
+                        </p>
+                      ))}
+                      {gstNo && (
+                        <p className="pt-1">
+                          <span className="font-semibold text-[#1e242b]">GST No:</span> {gstNo}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <h3 className="text-base sm:text-lg font-bold text-[#14171c]">Email &amp; GST</h3>
-                  <div className="text-sm text-gray-600 space-y-1">
-                  <p>
-                    <a href="mailto:precimac2004@gmail.com" className="hover:text-[#E87817] transition-colors">
-                      precimac2004@gmail.com
-                    </a>
-                  </p>
-                  <p>
-                    <a href="mailto:jagan6444@gmail.com" className="hover:text-[#E87817] transition-colors">
-                      jagan6444@gmail.com
-                    </a>
-                  </p>
-                  <p>
-                    <a href="mailto:info.preci@gmail.com" className="hover:text-[#E87817] transition-colors">
-                      info.preci@gmail.com
-                    </a>
-                  </p>
-                  <p className="pt-1">
-                    <span className="font-semibold text-[#1e242b]">GST No:</span> 29AAJFP3953G1ZW
-                  </p>
-                </div>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

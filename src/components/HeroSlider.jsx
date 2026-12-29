@@ -9,12 +9,10 @@ import { withBasePath } from "@/lib/basePath";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSlider({ data }) {
-  const infoTag = data?.infoTag || "Precision Engineering Since 2001 • Bengaluru";
-  const header1 = data?.header1 || "PRECISION MACHINING & ADVANCED";
-  const header2 = data?.header2 || "ENGINEERING SOLUTIONS";
-  const description =
-    data?.description ||
-    "Specializing in high-precision machined components, hydraulic gear pump end covers, and metallurgy conforming to global DIN, ASTM & JIS standards.";
+  const infoTag = data?.infoTag || "";
+  const header1 = data?.header1 || "";
+  const header2 = data?.header2 || "";
+  const description = data?.description || "";
 
   const heroRef = useRef(null);
   const stageRef = useRef(null);
@@ -28,14 +26,12 @@ export default function HeroSlider({ data }) {
 
       tl.from(".gsap-hero-badge", {
         y: 16,
-        opacity: 0,
         duration: 0.55,
       })
         .from(
           ".gsap-wave-char",
           {
             y: 40,
-            opacity: 0,
             rotationX: -75,
             duration: 0.7,
             stagger: {
@@ -50,8 +46,7 @@ export default function HeroSlider({ data }) {
           ".gsap-hero-btn",
           {
             y: 24,
-            scale: 0.85,
-            opacity: 0,
+            scale: 0.92,
             duration: 0.65,
             ease: "back.out(1.7)",
             clearProps: "transform",

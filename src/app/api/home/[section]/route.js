@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
+import { verifyAdminRequest } from "@/lib/auth";
 import { HomeContent } from "../../../../../server/models/HomeContent";
 
 const ALLOWED_SECTIONS = [
@@ -51,6 +53,9 @@ export async function GET(_request, { params }) {
 }
 
 export async function PUT(request, { params }) {
+  const auth = verifyAdminRequest(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { section } = await params;
     if (!isValidSection(section)) {
@@ -71,7 +76,6 @@ export async function PUT(request, { params }) {
       );
     }
 
-    // TODO: Add JWT verification here once /api/admin/login is created.
     await connectDB();
 
     const updates = {};
@@ -84,6 +88,8 @@ export async function PUT(request, { params }) {
       { $set: updates },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+
+    revalidatePath("/");
 
     return NextResponse.json({
       success: true,

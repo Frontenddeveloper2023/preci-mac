@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { withBasePath } from "@/lib/basePath";
 import ReduxProvider from "@/lib/Redux/ReduxProvider";
+import { AdminScreenLoader } from "@/components/common/AdminSkeleton";
 import Login from "./login";
 import Sidebar from "./sidebar";
 import { ADMIN_NAV_ITEMS } from "./SideMenus";
@@ -47,14 +48,22 @@ export default function AdminLayout({ children }) {
       return { success: false, message: data.message || "Invalid credentials." };
     }
 
-    const user = { username: data.user?.username || username, token: data.token };
+    const user = { username: data.user?.username || username };
     sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
     setAdminUser(user);
     setIsAuthenticated(true);
     return { success: true };
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch(withBasePath("/api/admin/logout"), {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Clear local UI state even if request fails
+    }
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     setAdminUser(null);
     setIsAuthenticated(false);
@@ -70,11 +79,7 @@ export default function AdminLayout({ children }) {
   });
 
   if (!isReady) {
-    return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b0d10] text-white">
-        <span className="text-sm text-gray-400">Loading admin panel...</span>
-      </div>
-    );
+    return <AdminScreenLoader text="Loading admin panel..." />;
   }
 
   if (!isAuthenticated) {

@@ -11,8 +11,6 @@ const CORE_VALUES = [
   {
     number: "01",
     title: "Our Vision",
-    description:
-      "To be a leading engineering enterprise driven by technology, continuous improvement, environmental responsibility, and product quality.",
     icon: (
       <svg className="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
@@ -23,8 +21,6 @@ const CORE_VALUES = [
   {
     number: "02",
     title: "Our Mission",
-    description:
-      "To create lasting value through quality-driven engineering solutions, strong partnerships, employee well-being, and community support.",
     icon: (
       <svg className="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10" />
@@ -36,7 +32,6 @@ const CORE_VALUES = [
   {
     number: "03",
     title: "Our Core Values",
-    points: ["Integrity", "Innovation", "Excellence", "Accountability", "Passion"],
     icon: (
       <svg className="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -85,59 +80,99 @@ const WHY_CHOOSE = [
   },
 ];
 
-export default function AboutPageContent() {
+export default function AboutPageContent({
+  overviewData,
+  principlesData,
+  qualityData,
+}) {
   const containerRef = useRef(null);
+
+  const showOverview = overviewData?.isVisible !== false;
+  const infoTag = overviewData?.infoTag || "";
+  const heading = overviewData?.heading || "";
+  const overviewImage = overviewData?.image || "";
+  const overviewContent = overviewData?.content || "";
+  const stat1Raw = overviewData?.stat1?.value ?? "";
+  const stat2Raw = overviewData?.stat2?.value ?? "";
+  const stat1Target = Number(stat1Raw) || 0;
+  const stat2Target = Number(stat2Raw) || 0;
+
+  const showPrinciples = principlesData?.isVisible !== false;
+  const coreValues = CORE_VALUES.map((item) => {
+    if (item.number === "01") {
+      return { ...item, description: principlesData?.visionDescription || "" };
+    }
+    if (item.number === "02") {
+      return { ...item, description: principlesData?.missionDescription || "" };
+    }
+    return {
+      ...item,
+      points: Array.isArray(principlesData?.valuesPoints)
+        ? principlesData.valuesPoints
+        : [],
+    };
+  });
+
+  const showQuality = qualityData?.isVisible !== false;
+  const qualityInfoTag = qualityData?.infoTag || "";
+  const qualityHeading = qualityData?.heading || "";
+  const qualityDescription = qualityData?.description || "";
+  const qualityPoints = Array.isArray(qualityData?.points)
+    ? qualityData.points
+    : [];
+  const qualityIsoTag = qualityData?.isoTag || "";
+  const qualityIsoTitle = qualityData?.isoTitle || "";
+  const qualityMainImage = qualityData?.mainImage || "";
+  const qualityTopImage = qualityData?.topImage || "";
+  const qualityBottomImage = qualityData?.bottomImage || "";
+  const hasQualityImages = Boolean(
+    qualityMainImage || qualityTopImage || qualityBottomImage
+  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".gsap-overview-left", {
-        x: -36,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-overview-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
+      if (showOverview) {
+        gsap.from(".gsap-overview-left", {
+          x: -24,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+        });
 
-      gsap.from(".gsap-overview-right", {
-        x: 36,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-overview-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
+        gsap.from(".gsap-overview-right", {
+          x: 24,
+          duration: 0.65,
+          ease: "power3.out",
+          clearProps: "transform",
+        });
 
-      const countYear = { val: 1 };
-      gsap.to(countYear, {
-        val: 2001,
-        duration: 1.6,
-        ease: "power2.out",
-        onUpdate: () => {
-          const el = document.querySelector(".gsap-count-year");
-          if (el) el.textContent = Math.floor(countYear.val).toString();
-        },
-      });
+        if (stat1Target > 0) {
+          const countYear = { val: 1 };
+          gsap.to(countYear, {
+            val: stat1Target,
+            duration: 1.6,
+            ease: "power2.out",
+            onUpdate: () => {
+              const el = document.querySelector(".gsap-count-year");
+              if (el) el.textContent = Math.floor(countYear.val).toString();
+            },
+          });
+        }
 
-      const countExp = { val: 1 };
-      gsap.to(countExp, {
-        val: 25,
-        duration: 1.4,
-        ease: "power2.out",
-        onUpdate: () => {
-          const el = document.querySelector(".gsap-count-exp");
-          if (el) el.textContent = Math.floor(countExp.val).toString();
-        },
-      });
+        if (stat2Target > 0) {
+          const countExp = { val: 1 };
+          gsap.to(countExp, {
+            val: stat2Target,
+            duration: 1.4,
+            ease: "power2.out",
+            onUpdate: () => {
+              const el = document.querySelector(".gsap-count-exp");
+              if (el) el.textContent = Math.floor(countExp.val).toString();
+            },
+          });
+        }
+      }
 
       gsap.from(".gsap-vm-card", {
         y: 34,
@@ -267,54 +302,55 @@ export default function AboutPageContent() {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [showOverview, stat1Target, stat2Target]);
 
   return (
     <div ref={containerRef} className="w-full overflow-x-hidden">
       {/* 1. Company Overview (Reference Split Layout) */}
+      {showOverview && (
       <section className="gsap-overview-section bg-white pt-10 sm:pt-12 pb-12 sm:pb-16 text-[#1e242b] overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="gsap-overview-left flex items-center gap-2.5 mb-2">
-            <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817]">
-              PRECI-MAC ENGINEERING ENTERPRISES
-            </span>
-          </div>
-          <h2 className="gsap-overview-left text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5 sm:mb-6">
-            Engineering Precision. Delivering Quality. Building Trust.
-          </h2>
+          {infoTag && (
+            <div className="gsap-overview-left flex items-center gap-2.5 mb-2">
+              <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+              <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817]">
+                {infoTag}
+              </span>
+            </div>
+          )}
+          {heading && (
+            <h2 className="gsap-overview-left text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5 sm:mb-6">
+              {heading}
+            </h2>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             {/* Left Tall Image */}
-            <div className="gsap-overview-left lg:col-span-5">
-              <div className="relative h-[280px] sm:h-[380px] lg:h-full rounded-2xl overflow-hidden shadow-[0_14px_36px_rgba(0,0,0,0.08)]">
-                <img
-                  src={withBasePath("/images/about.png")}
-                  alt="PRECI-MAC Engineering Enterprises"
-                  loading="lazy"
-                  className="w-full h-full lg:absolute lg:inset-0 object-cover"
+            {overviewImage && (
+              <div className="gsap-overview-left lg:col-span-5">
+                <div className="relative h-[280px] sm:h-[380px] lg:h-full rounded-2xl overflow-hidden shadow-[0_14px_36px_rgba(0,0,0,0.08)]">
+                  <img
+                    src={overviewImage}
+                    alt={heading || "PRECI-MAC Engineering Enterprises"}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    className="w-full h-full lg:absolute lg:inset-0 object-cover"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Right Description Content & 2 Dark Stat Cards */}
+            <div className={`gsap-overview-right ${overviewImage ? "lg:col-span-7" : "lg:col-span-12"} flex flex-col gap-4`}>
+              {overviewContent && (
+                <div
+                  className="space-y-4 text-xs sm:text-sm lg:text-[15px] text-gray-600 leading-[1.75] [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-[#1e242b] [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-[#1e242b] [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#1e242b] [&_a]:text-[#E87817] [&_a]:underline"
+                  dangerouslySetInnerHTML={{ __html: overviewContent }}
                 />
-              </div>
-            </div>
+              )}
 
-            {/* Right Vision, Mission & 2 Dark Stat Cards */}
-            <div className="gsap-overview-right lg:col-span-7 flex flex-col gap-4">
-              <div className="space-y-4 text-xs sm:text-sm lg:text-[15px] text-gray-600 leading-[1.75]">
-                <p>
-                  Established in 2001, PRECI-MAC ENGINEERING ENTERPRISES is a Bengaluru-based engineering enterprise specialising in the manufacture and supply of precision-machined components. With a strong foundation in engineering and manufacturing, we are committed to delivering quality products that meet customer specifications and industry requirements.
-                </p>
-                <p>
-                  Over the years, we have developed our capabilities in precision machining and the supply of a wide range of engineering components, including hydraulic gear pump end covers, castings, forgings and components made from various ferrous and non-ferrous materials.
-                </p>
-                <p>
-                  Our approach combines quality assurance, technical expertise, cost competitiveness and dependable delivery. We work closely with our customers to understand their requirements and provide products that meet their expectations in terms of quality, consistency and performance.
-                </p>
-                <p>
-                  With a commitment to continuous improvement and customer satisfaction, PRECI-MAC continues to strengthen its position as a dependable engineering partner.
-                </p>
-              </div>
-
-              {/* 2 Dark Stat Cards with GSAP Count-Up */}
+              {/* 2 Stat Cards with GSAP Count-Up (only values dynamic, labels static) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <div
                   onMouseEnter={(e) => {
@@ -350,7 +386,7 @@ export default function AboutPageContent() {
                     </div>
                     <div>
                       <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
-                        <span className="gsap-count-year">2001</span>
+                        <span className="gsap-count-year">{stat1Raw}</span>
                       </div>
                       <p className="text-xs sm:text-sm text-white/85 group-hover:text-gray-300 mt-2 transition-colors duration-300">Bengaluru, India</p>
                     </div>
@@ -391,7 +427,7 @@ export default function AboutPageContent() {
                     </div>
                     <div>
                       <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
-                        <span className="gsap-count-exp">25</span>
+                        <span className="gsap-count-exp">{stat2Raw}</span>
                         <span className="text-[#14171c] group-hover:text-[#E87817] text-2xl sm:text-3xl align-top ml-0.5 transition-colors duration-300">+</span>
                       </div>
                       <p className="text-xs sm:text-sm text-white/85 group-hover:text-gray-300 mt-2 transition-colors duration-300">Years of Excellence</p>
@@ -403,8 +439,10 @@ export default function AboutPageContent() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 2. Our Vision, Mission & Core Values (Unified Section) */}
+      {showPrinciples && (
       <section className="gsap-cv-section bg-[#f1f5f9] py-10 sm:py-13 text-[#1e242b] overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
@@ -434,7 +472,7 @@ export default function AboutPageContent() {
           </div> */}
 
           <div className="gsap-cv-grid max-w-5xl mx-auto flex flex-wrap justify-center gap-6">
-            {CORE_VALUES.map((item) => (
+            {coreValues.map((item) => (
               <div
                 key={item.title}
                 onMouseEnter={(e) => {
@@ -486,8 +524,8 @@ export default function AboutPageContent() {
                   </h3>
                   {item.points ? (
                     <ul className="space-y-2 text-xs sm:text-sm lg:text-[15px] font-medium text-gray-700 group-hover:text-gray-200 transition-colors duration-300">
-                      {item.points.map((pt) => (
-                        <li key={pt} className="flex items-center gap-2.5">
+                      {item.points.map((pt, idx) => (
+                        <li key={`${pt}-${idx}`} className="flex items-center gap-2.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#E87817] shrink-0" aria-hidden="true" />
                           <span>{pt}</span>
                         </li>
@@ -504,97 +542,114 @@ export default function AboutPageContent() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 4. Our Commitment to Quality */}
+      {showQuality && (
       <section className="gsap-qual-section relative bg-white text-[#1e242b] py-12 sm:py-16 overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column */}
-          <div className="gsap-qual-left lg:col-span-6">
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
-              <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817]">
-                QUALITY STANDARDS
-              </span>
-            </div>
-            <h2 className="gsap-overview-left text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5 sm:mb-6">
-              Our Commitment to Quality
-            </h2>
-            <p className="text-xs sm:text-sm lg:text-[15px] text-gray-600 leading-[1.75] mb-5">
-              Quality is an integral part of everything we do. We understand that precision, consistency and reliability are essential in engineering components, where product quality directly influences the performance of the final application.
-            </p>
-
-            <ul className="space-y-3.5 mb-6">
-              <li className="flex items-start gap-3">
-                <span className="mt-1 w-5 h-5 rounded-full bg-[#E87817] text-white flex items-center justify-center shrink-0">
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-                <span className="text-xs sm:text-sm lg:text-[15px] font-medium text-[#1e242b] leading-[1.65]">
-                  Our ISO 9001:2015 certified quality management system reflects our commitment to maintaining quality standards and continuously improving our processes.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-1 w-5 h-5 rounded-full bg-[#E87817] text-white flex items-center justify-center shrink-0">
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-                <span className="text-xs sm:text-sm lg:text-[15px] font-medium text-[#1e242b] leading-[1.65]">
-                  We focus on meeting customer specifications, maintaining product consistency and ensuring customer satisfaction at every stage of our operations.
-                </span>
-              </li>
-            </ul>
-
-            <div className="rounded-2xl border border-[#1e242b] p-5 flex items-center justify-between gap-4 bg-[#f8fafc]">
-              <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.15em] text-[#E87817]">
-                  ISO 9001:2015
-                </span>
-                <span className="text-sm font-semibold text-[#1e242b]">
-                  Certified Quality Management System
+          <div className={`gsap-qual-left ${hasQualityImages ? "lg:col-span-6" : "lg:col-span-12"}`}>
+            {qualityInfoTag && (
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="w-8 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#E87817]">
+                  {qualityInfoTag}
                 </span>
               </div>
-              <span className="w-10 h-10 rounded-full bg-[#E87817]/10 text-[#E87817] flex items-center justify-center shrink-0 font-bold text-xs">
-                ISO
-              </span>
-            </div>
+            )}
+            {qualityHeading && (
+              <h2 className="gsap-overview-left text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-[#1e242b] leading-tight mb-5 sm:mb-6">
+                {qualityHeading}
+              </h2>
+            )}
+            {qualityDescription && (
+              <p className="text-xs sm:text-sm lg:text-[15px] text-gray-600 leading-[1.75] mb-5">
+                {qualityDescription}
+              </p>
+            )}
+
+            {qualityPoints.length > 0 && (
+              <ul className="space-y-3.5 mb-6">
+                {qualityPoints.map((point, idx) => (
+                  <li key={`${point}-${idx}`} className="flex items-start gap-3">
+                    <span className="mt-1 w-5 h-5 rounded-full bg-[#E87817] text-white flex items-center justify-center shrink-0">
+                      <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                    <span className="text-xs sm:text-sm lg:text-[15px] font-medium text-[#1e242b] leading-[1.65]">
+                      {point}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {(qualityIsoTag || qualityIsoTitle) && (
+              <div className="rounded-2xl border border-[#1e242b] p-5 flex items-center justify-between gap-4 bg-[#f8fafc]">
+                <div>
+                  {qualityIsoTag && (
+                    <span className="block text-xs font-bold uppercase tracking-[0.15em] text-[#E87817]">
+                      {qualityIsoTag}
+                    </span>
+                  )}
+                  {qualityIsoTitle && (
+                    <span className="text-sm font-semibold text-[#1e242b]">
+                      {qualityIsoTitle}
+                    </span>
+                  )}
+                </div>
+                <span className="w-10 h-10 rounded-full bg-[#E87817]/10 text-[#E87817] flex items-center justify-center shrink-0 font-bold text-xs">
+                  ISO
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Right Column: Overlapping Circular / Pill Image Collage */}
-          <div className="gsap-qual-right lg:col-span-6 relative flex items-center justify-center min-h-[280px] sm:min-h-[380px] lg:min-h-[420px]">
-            <div className="relative w-full max-w-[480px] h-[280px] sm:h-[380px] lg:h-[420px]">
-              {/* Main Tall Oval Image */}
-              <div className="gsap-qual-img absolute left-0 top-4 bottom-4 w-[62%] rounded-full overflow-hidden border-4 border-white shadow-xl">
-                <img
-                  src={withBasePath("/images/about-last.jpg")}
-                  alt="Our Commitment to Quality - PRECI-MAC Engineering Enterprises"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Top-Right Circle */}
-              <div className="gsap-qual-img gsap-qual-float-1 absolute right-0 top-0 w-[44%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
-                <img
-                  src={withBasePath("/images/c1.jpg")}
-                  alt="Precision Machining"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Bottom-Right Circle */}
-              <div className="gsap-qual-img gsap-qual-float-2 absolute right-2 bottom-0 w-[42%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
-                <img
-                  src={withBasePath("/images/c2.jpg")}
-                  alt="Quality Inspection"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
+          {hasQualityImages && (
+            <div className="gsap-qual-right lg:col-span-6 relative flex items-center justify-center min-h-[280px] sm:min-h-[380px] lg:min-h-[420px]">
+              <div className="relative w-full max-w-[480px] h-[280px] sm:h-[380px] lg:h-[420px]">
+                {/* Main Tall Oval Image */}
+                {qualityMainImage && (
+                  <div className="gsap-qual-img absolute left-0 top-4 bottom-4 w-[62%] rounded-full overflow-hidden border-4 border-white shadow-xl">
+                    <img
+                      src={qualityMainImage}
+                      alt={qualityHeading || "Our Commitment to Quality"}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {/* Top-Right Circle */}
+                {qualityTopImage && (
+                  <div className="gsap-qual-img gsap-qual-float-1 absolute right-0 top-0 w-[44%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
+                    <img
+                      src={qualityTopImage}
+                      alt="Precision Machining"
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {/* Bottom-Right Circle */}
+                {qualityBottomImage && (
+                  <div className="gsap-qual-img gsap-qual-float-2 absolute right-2 bottom-0 w-[42%] aspect-square rounded-full overflow-hidden border-4 border-white shadow-lg">
+                    <img
+                      src={qualityBottomImage}
+                      alt="Quality Inspection"
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
+      )}
 
 
     </div>

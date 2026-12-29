@@ -90,11 +90,18 @@ export default function TextEditor({
 
   // Sync external value changes (e.g. Reset or API data loaded)
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || editor.isDestroyed) return;
+    const nextHtml = typeof value === "string" ? value : "";
     const currentHtml = editor.getHTML();
-    if (value !== currentHtml) {
-      editor.commands.setContent(value || "", { emitUpdate: false });
-    }
+    if (nextHtml === currentHtml) return;
+    if (nextHtml === "" && currentHtml === "<p></p>") return;
+
+    queueMicrotask(() => {
+      if (!editor || editor.isDestroyed) return;
+      if (editor.getHTML() !== nextHtml) {
+        editor.commands.setContent(nextHtml, { emitUpdate: false });
+      }
+    });
   }, [editor, value]);
 
   const setLink = () => {

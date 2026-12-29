@@ -6,6 +6,10 @@ import {
   CalendarDays,
   Briefcase,
   PhoneCall,
+  Globe,
+  Mail,
+  Shield,
+  PanelBottom,
 } from "lucide-react";
 
 export const ADMIN_NAV_ITEMS = [
@@ -28,19 +32,19 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/about",
     icon: Info,
     children: [
-      { label: "Company Overview", href: "/admin/about/overview" },
-      { label: "Vision, Mission & Values", href: "/admin/about/principles" },
-      { label: "Quality Standards", href: "/admin/about/quality" },
+      { label: "Company Overview", href: "/admin/about/overview", sectionKey: "overview" },
+      { label: "Vision, Mission & Values", href: "/admin/about/principles", sectionKey: "principles" },
+      { label: "Quality Standards", href: "/admin/about/quality", sectionKey: "quality" },
     ],
   },
   {
     label: "Our Team",
-    href: "/admin/team",
+    href: "/admin/OurTeam",
     icon: Users,
     children: [
-      { label: "All Members", href: "/admin/team" },
-      { label: "Add Member", href: "/admin/team/add" },
-      { label: "Intro Section", href: "/admin/team/intro" },
+      { label: "All Members", href: "/admin/OurTeam" },
+      { label: "Intro Section", href: "/admin/OurTeam/intro" },
+      { label: "Marquee & Bottom", href: "/admin/OurTeam/bottom" },
     ],
   },
   {
@@ -49,7 +53,6 @@ export const ADMIN_NAV_ITEMS = [
     icon: Package,
     children: [
       { label: "All Products", href: "/admin/products" },
-      { label: "Add Product", href: "/admin/products/add" },
       { label: "Intro Section", href: "/admin/products/intro" },
     ],
   },
@@ -59,7 +62,6 @@ export const ADMIN_NAV_ITEMS = [
     icon: CalendarDays,
     children: [
       { label: "All Activities", href: "/admin/activities" },
-      { label: "Add Activity", href: "/admin/activities/add" },
       { label: "Intro Section", href: "/admin/activities/intro" },
     ],
   },
@@ -69,17 +71,38 @@ export const ADMIN_NAV_ITEMS = [
     icon: Briefcase,
     children: [
       { label: "Job Openings", href: "/admin/career" },
-      { label: "Add Opening", href: "/admin/career/add" },
-      { label: "Applications", href: "/admin/career/applications" },
+      { label: "Intro Section", href: "/admin/career/intro" },
     ],
   },
   {
     label: "Contact",
     href: "/admin/contact",
     icon: PhoneCall,
-    children: [
-      { label: "Contact Details", href: "/admin/contact/details" },
-      { label: "Enquiries", href: "/admin/contact/enquiries" },
-    ],
+  },
+  {
+    label: "Footer",
+    href: "/admin/footer",
+    icon: PanelBottom,
+  },
+];
+
+export const ADMIN_SETTING_ITEMS = [
+  {
+    label: "Meta Details",
+    href: "/admin/meta",
+    icon: Globe,
+  },
+];
+
+export const ADMIN_SYSTEM_ITEMS = [
+  {
+    label: "SMTP",
+    href: "/admin/settings/smtp",
+    icon: Mail,
+  },
+  {
+    label: "Admin",
+    href: "/admin/settings/admin",
+    icon: Shield,
   },
 ];
