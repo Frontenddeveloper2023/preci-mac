@@ -94,7 +94,7 @@ export default function AdminHomeCustomersPage() {
     try {
       const added = await Promise.all(
         files.map(async (file, idx) => {
-          const src = await uploadImageFile(file);
+          const src = await uploadImageFile(file, { prefix: "customer" });
           return {
             id: `${Date.now()}-${idx}`,
             name: file.name.replace(/\.[^/.]+$/, ""),
@@ -226,6 +226,9 @@ export default function AdminHomeCustomersPage() {
               </span>
             </p>
             <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
+            <p className="text-[11px] text-gray-400 mt-1">
+              Recommended: <span className="font-semibold text-[#15181D]">300 × 120 px</span> (Transparent PNG / WebP) &middot; Max 500 KB – 1 MB
+            </p>
           </div>
 
           <label className="inline-flex items-center gap-2 rounded-xl bg-[#15181D] hover:bg-[#F28C28] px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer w-fit shrink-0">

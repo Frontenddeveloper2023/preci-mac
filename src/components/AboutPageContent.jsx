@@ -84,6 +84,7 @@ export default function AboutPageContent({
   overviewData,
   principlesData,
   qualityData,
+  facilitiesData,
 }) {
   const containerRef = useRef(null);
 
@@ -92,10 +93,12 @@ export default function AboutPageContent({
   const heading = overviewData?.heading || "";
   const overviewImage = overviewData?.image || "";
   const overviewContent = overviewData?.content || "";
-  const stat1Raw = overviewData?.stat1?.value ?? "";
-  const stat2Raw = overviewData?.stat2?.value ?? "";
-  const stat1Target = Number(stat1Raw) || 0;
-  const stat2Target = Number(stat2Raw) || 0;
+  const stat1Raw = overviewData?.stat1?.value ?? "17,000";
+  const stat2Raw = overviewData?.stat2?.value ?? "25";
+  const stat3Raw = overviewData?.stat3?.value ?? "7";
+  const stat1Target = Number(String(stat1Raw).replace(/,/g, "")) || 0;
+  const stat2Target = Number(String(stat2Raw).replace(/,/g, "")) || 0;
+  const stat3Target = Number(String(stat3Raw).replace(/,/g, "")) || 0;
 
   const showPrinciples = principlesData?.isVisible !== false;
   const coreValues = CORE_VALUES.map((item) => {
@@ -129,6 +132,30 @@ export default function AboutPageContent({
     qualityMainImage || qualityTopImage || qualityBottomImage
   );
 
+  const showFacilities = facilitiesData?.isVisible !== false;
+  const facInfoTag = facilitiesData?.infoTag || "FACILITIES";
+  const facHeading = facilitiesData?.heading || "Infrastructure Currently Installed";
+  const facDescription =
+    facilitiesData?.description ||
+    "Our state-of-the-art manufacturing setup is equipped with advanced machinery and spacious facilities to deliver precision and excellence.";
+  const facImage = facilitiesData?.image || "";
+  const facUnit1Title = facilitiesData?.unit1Title || "Unit – I";
+  const facUnit1Area = facilitiesData?.unit1Area || "17,000";
+  const facUnit1Label = facilitiesData?.unit1Label || "SQ. FT. FLOOR SPACE";
+  const facUnit2Title = facilitiesData?.unit2Title || "Unit – II";
+  const facUnit2Area = facilitiesData?.unit2Area || "8,000";
+  const facUnit2Label = facilitiesData?.unit2Label || "SQ. FT. FLOOR SPACE";
+  const facTotalTitle = facilitiesData?.totalTitle || "TOTAL AREA IN OPERATION";
+  const facTotalArea = facilitiesData?.totalArea || "25,000";
+  const facTotalDesc =
+    facilitiesData?.totalDescription ||
+    "Sq. Feet across two manufacturing units, with additional capacity reserved for planned expansion.";
+  const facCapHeading = facilitiesData?.capabilitiesHeading || "Manufacturing Capabilities";
+  const facTagline =
+    facilitiesData?.tagline ||
+    "At Preci-Mac, we maintain sufficient space for present activities and for any proposed expansion.";
+  const savedMachines = Array.isArray(facilitiesData?.machines) ? facilitiesData.machines : [];
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (showOverview) {
@@ -148,14 +175,14 @@ export default function AboutPageContent({
         });
 
         if (stat1Target > 0) {
-          const countYear = { val: 1 };
-          gsap.to(countYear, {
+          const countFloor = { val: 0 };
+          gsap.to(countFloor, {
             val: stat1Target,
             duration: 1.6,
             ease: "power2.out",
             onUpdate: () => {
               const el = document.querySelector(".gsap-count-year");
-              if (el) el.textContent = Math.floor(countYear.val).toString();
+              if (el) el.textContent = Math.floor(countFloor.val).toLocaleString("en-US");
             },
           });
         }
@@ -172,21 +199,20 @@ export default function AboutPageContent({
             },
           });
         }
-      }
 
-      gsap.from(".gsap-vm-card", {
-        y: 34,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.15,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-vm-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
+        if (stat3Target > 0) {
+          const countOem = { val: 0 };
+          gsap.to(countOem, {
+            val: stat3Target,
+            duration: 1.2,
+            ease: "power2.out",
+            onUpdate: () => {
+              const el = document.querySelector(".gsap-count-oem");
+              if (el) el.textContent = Math.floor(countOem.val).toString();
+            },
+          });
+        }
+      }
 
       gsap.from(".gsap-cv-header", {
         y: 24,
@@ -272,37 +298,23 @@ export default function AboutPageContent({
         ease: "sine.inOut",
       });
 
-      gsap.from(".gsap-wc-header", {
-        y: 24,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: ".gsap-wc-section",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      gsap.from(".gsap-wc-card", {
-        y: 30,
+      gsap.from(".gsap-fac-item", {
+        y: 26,
         opacity: 0,
         duration: 0.6,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform,opacity",
         scrollTrigger: {
-          trigger: ".gsap-wc-grid",
-          start: "top 88%",
+          trigger: ".gsap-fac-section",
+          start: "top 85%",
           toggleActions: "play none none reverse",
         },
       });
     }, containerRef);
 
     return () => ctx.revert();
-  }, [showOverview, stat1Target, stat2Target]);
+  }, [showOverview, stat1Target, stat2Target, stat3Target]);
 
   return (
     <div ref={containerRef} className="w-full overflow-x-hidden">
@@ -350,8 +362,9 @@ export default function AboutPageContent({
                 />
               )}
 
-              {/* 2 Stat Cards with GSAP Count-Up (only values dynamic, labels static) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+              {/* 3 Compact Stat Cards with GSAP Count-Up */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+                {/* 1. Manufacturing Floor Space */}
                 <div
                   onMouseEnter={(e) => {
                     const bg = e.currentTarget.querySelector(".gsap-stat-hover-bg");
@@ -369,30 +382,32 @@ export default function AboutPageContent({
                       gsap.to(bg, { opacity: 0, rotateY: 90, scale: 0.92, duration: 0.35, ease: "power2.in", overwrite: "auto" });
                     }
                   }}
-                  className="group relative overflow-hidden bg-[#E87817] border border-[#E87817] text-white rounded-4xl p-5 flex flex-col justify-between min-h-[145px] shadow-sm [perspective:900px] transition-colors duration-300"
+                  className="group relative overflow-hidden bg-[#E87817] border border-[#E87817] text-white rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-sm [perspective:900px] transition-colors duration-300"
                 >
                   <div className="gsap-stat-hover-bg pointer-events-none absolute inset-0 bg-[#14171c] opacity-0" aria-hidden="true" />
                   <div className="relative z-10 flex flex-col justify-between h-full">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                      ESTABLISHED
-                    </span>
-                    <div className="flex items-end justify-end border-b border-white/70 my-4">
-                      <svg className="w-12 h-12 text-white translate-y-[4px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/50">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                        FLOOR SPACE
+                      </span>
+                      <svg className="w-6 h-6 text-white/95 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M3 21h18" />
                         <path d="M5 21V7l8-4v18" />
                         <path d="M19 21V11l-6-4" />
                         <path d="M9 9v.01M9 13v.01M9 17v.01" />
                       </svg>
                     </div>
-                    <div>
-                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
+                    <div className="pt-2.5">
+                      <div className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none flex items-baseline gap-1">
                         <span className="gsap-count-year">{stat1Raw}</span>
+                        <span className="text-xs sm:text-sm font-bold text-white group-hover:text-[#E87817] transition-colors duration-300">sq.ft.</span>
                       </div>
-                      <p className="text-xs sm:text-sm text-white/85 group-hover:text-gray-300 mt-2 transition-colors duration-300">Bengaluru, India</p>
+                      <p className="text-[11px] sm:text-xs text-white/85 group-hover:text-gray-300 mt-1 leading-snug transition-colors duration-300">Manufacturing Floor Space</p>
                     </div>
                   </div>
                 </div>
 
+                {/* 2. Experience */}
                 <div
                   onMouseEnter={(e) => {
                     const bg = e.currentTarget.querySelector(".gsap-stat-hover-bg");
@@ -410,27 +425,70 @@ export default function AboutPageContent({
                       gsap.to(bg, { opacity: 0, rotateY: 90, scale: 0.92, duration: 0.35, ease: "power2.in", overwrite: "auto" });
                     }
                   }}
-                  className="group relative overflow-hidden bg-[#E87817] border border-[#E87817] text-white rounded-4xl p-5 flex flex-col justify-between min-h-[145px] shadow-sm [perspective:900px] transition-colors duration-300"
+                  className="group relative overflow-hidden bg-[#E87817] border border-[#E87817] text-white rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-sm [perspective:900px] transition-colors duration-300"
                 >
                   <div className="gsap-stat-hover-bg pointer-events-none absolute inset-0 bg-[#14171c] opacity-0" aria-hidden="true" />
                   <div className="relative z-10 flex flex-col justify-between h-full">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                      EXPERIENCE
-                    </span>
-                    <div className="flex items-end justify-end border-b border-white/70 my-4">
-                      <svg className="w-16 h-16 text-white translate-y-[11px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/50">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                        EXPERIENCE
+                      </span>
+                      <svg className="w-6 h-6 text-white/95 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z" />
                         <path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" />
                         <path d="M4 15v-3a6 6 0 0 1 6-6h0" />
                         <path d="M14 6h0a6 6 0 0 1 6 6v3" />
                       </svg>
                     </div>
-                    <div>
-                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
+                    <div className="pt-2.5">
+                      <div className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">
                         <span className="gsap-count-exp">{stat2Raw}</span>
-                        <span className="text-[#14171c] group-hover:text-[#E87817] text-2xl sm:text-3xl align-top ml-0.5 transition-colors duration-300">+</span>
+                        <span className="text-white group-hover:text-[#E87817] text-lg sm:text-xl align-top ml-0.5 transition-colors duration-300">+</span>
                       </div>
-                      <p className="text-xs sm:text-sm text-white/85 group-hover:text-gray-300 mt-2 transition-colors duration-300">Years of Excellence</p>
+                      <p className="text-[11px] sm:text-xs text-white/85 group-hover:text-gray-300 mt-1 leading-snug transition-colors duration-300">Years of Excellence</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Major OEM Customers Served */}
+                <div
+                  onMouseEnter={(e) => {
+                    const bg = e.currentTarget.querySelector(".gsap-stat-hover-bg");
+                    if (bg) {
+                      gsap.fromTo(
+                        bg,
+                        { opacity: 0, rotateY: -90, scale: 0.92 },
+                        { opacity: 1, rotateY: 0, scale: 1, duration: 0.45, ease: "power3.out", overwrite: "auto" }
+                      );
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    const bg = e.currentTarget.querySelector(".gsap-stat-hover-bg");
+                    if (bg) {
+                      gsap.to(bg, { opacity: 0, rotateY: 90, scale: 0.92, duration: 0.35, ease: "power2.in", overwrite: "auto" });
+                    }
+                  }}
+                  className="group relative overflow-hidden bg-[#E87817] border border-[#E87817] text-white rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-sm [perspective:900px] transition-colors duration-300"
+                >
+                  <div className="gsap-stat-hover-bg pointer-events-none absolute inset-0 bg-[#14171c] opacity-0" aria-hidden="true" />
+                  <div className="relative z-10 flex flex-col justify-between h-full">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/50">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                        OEM CUSTOMERS
+                      </span>
+                      <svg className="w-6 h-6 text-white/95 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </div>
+                    <div className="pt-2.5">
+                      <div className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">
+                        <span className="gsap-count-oem">{stat3Raw}</span>
+                        <span className="text-white group-hover:text-[#E87817] text-lg sm:text-xl align-top ml-0.5 transition-colors duration-300">+</span>
+                      </div>
+                      <p className="text-[11px] sm:text-xs text-white/85 group-hover:text-gray-300 mt-1 leading-snug transition-colors duration-300">Major OEM Customers Served</p>
                     </div>
                   </div>
                 </div>
@@ -647,6 +705,244 @@ export default function AboutPageContent({
               </div>
             </div>
           )}
+        </div>
+      </section>
+      )}
+
+      {/* 5. Facilities — Infrastructure Currently Installed */}
+      {showFacilities && (
+      <section className="gsap-fac-section relative bg-[#f8fafc] py-8 sm:py-10 lg:py-12 text-[#0f2942] overflow-hidden border-t border-gray-200/70">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-7">
+          {/* Top Split Header + Curved Factory Image */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="gsap-fac-item lg:col-span-5">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="w-7 border-t-2 border-dashed border-[#E87817]" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#E87817]">
+                  {facInfoTag}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl lg:text-[30px] font-extrabold tracking-tight text-[#0f2942] leading-[1.2] mb-2.5">
+                {facHeading}
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-[1.65]">
+                {facDescription}
+              </p>
+            </div>
+
+            <div className="gsap-fac-item lg:col-span-7">
+              <div className="relative flex items-stretch">
+                {/* Orange Curved Left Accent */}
+                <div
+                  className="w-full h-[160px] sm:h-[190px] lg:h-[210px] rounded-l-[110px] rounded-r-2xl bg-[#E87817] pl-2.5 sm:pl-3 overflow-hidden shadow-[0_10px_28px_rgba(15,41,66,0.12)]"
+                >
+                  <div className="w-full h-full rounded-l-[100px] rounded-r-xl overflow-hidden bg-[#14171c]">
+                    <img
+                      src={facImage || overviewImage || withBasePath("/images/about.png")}
+                      alt={facHeading}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Middle Row: 3 Floor Space Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+            {/* Unit - I */}
+            <div className="gsap-fac-item md:col-span-4 bg-white rounded-xl border border-gray-200/80 shadow-[0_4px_16px_rgba(15,41,66,0.05)] p-3.5 sm:p-4 flex items-center gap-3.5">
+              <div className="shrink-0 text-[#E87817]">
+                <svg className="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 54V28l16-8v8l16-8v8l16-8v34H8Z" />
+                  <path d="M16 38h6v6h-6zM28 38h6v6h-6zM40 38h6v6h-6zM20 48h8v6h-8zM38 48h8v6h-8z" />
+                  <path d="M46 18V10h6v10" />
+                </svg>
+              </div>
+              <span className="w-px h-11 bg-gray-200 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[#0f2942] leading-tight">
+                  {facUnit1Title}
+                </p>
+                <p className="text-2xl sm:text-[26px] font-extrabold text-[#E87817] leading-tight tracking-tight">
+                  {facUnit1Area}
+                </p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500">
+                  {facUnit1Label}
+                </p>
+              </div>
+            </div>
+
+            {/* Unit - II */}
+            <div className="gsap-fac-item md:col-span-4 bg-white rounded-xl border border-gray-200/80 shadow-[0_4px_16px_rgba(15,41,66,0.05)] p-3.5 sm:p-4 flex items-center gap-3.5">
+              <div className="shrink-0 text-[#E87817]">
+                <svg className="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 54V28l16-8v8l16-8v8l16-8v34H8Z" />
+                  <path d="M16 38h6v6h-6zM28 38h6v6h-6zM40 38h6v6h-6zM20 48h8v6h-8zM38 48h8v6h-8z" />
+                  <path d="M46 18V10h6v10" />
+                </svg>
+              </div>
+              <span className="w-px h-11 bg-gray-200 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[#0f2942] leading-tight">
+                  {facUnit2Title}
+                </p>
+                <p className="text-2xl sm:text-[26px] font-extrabold text-[#E87817] leading-tight tracking-tight">
+                  {facUnit2Area}
+                </p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-500">
+                  {facUnit2Label}
+                </p>
+              </div>
+            </div>
+
+            {/* Total Area Highlight Card */}
+            <div className="gsap-fac-item md:col-span-4 relative overflow-hidden bg-[#0f2942] text-white rounded-xl shadow-[0_8px_22px_rgba(15,41,66,0.18)] p-3.5 sm:p-4 flex items-center gap-3.5">
+              {/* Bottom-Right Orange Corner Accent */}
+              <span
+                className="pointer-events-none absolute -bottom-1 -right-1 w-14 h-14 bg-[#E87817]"
+                style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 shrink-0 text-white">
+                <svg className="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 54V28l16-8v8l16-8v8l16-8v34H8Z" />
+                  <path d="M16 38h6v6h-6zM28 38h6v6h-6zM40 38h6v6h-6zM20 48h8v6h-8zM38 48h8v6h-8z" />
+                  <path d="M46 18V10h6v10" />
+                </svg>
+              </div>
+              <div className="relative z-10 min-w-0">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/90">
+                  {facTotalTitle}
+                </p>
+                <p className="text-2xl sm:text-[26px] font-extrabold text-white leading-tight tracking-tight">
+                  {facTotalArea}
+                </p>
+                <p className="text-[10.5px] text-white/80 leading-snug pr-3">
+                  {facTotalDesc}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Manufacturing Capabilities Divider Heading */}
+          <div className="space-y-4 pt-1">
+            <div className="gsap-fac-item flex items-center justify-center gap-3">
+              <span className="h-[1.5px] w-8 sm:w-14 bg-[#E87817]/70" aria-hidden="true" />
+              <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] text-[#E87817] text-center">
+                {facCapHeading}
+              </h3>
+              <span className="h-[1.5px] w-8 sm:w-14 bg-[#E87817]/70" aria-hidden="true" />
+            </div>
+
+            {/* 6 Machine Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                {
+                  count: savedMachines[0]?.count ?? "20",
+                  title: savedMachines[0]?.title ?? "CNC Turning Centres",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="6" y="34" width="52" height="8" rx="1.5" />
+                      <path d="M12 34V18h14v16" />
+                      <circle cx="19" cy="24" r="3" />
+                      <path d="M26 22h10v6H26z" />
+                      <path d="M36 25h10M46 18v16M46 22h6v6h-6" />
+                    </svg>
+                  ),
+                },
+                {
+                  count: savedMachines[1]?.count ?? "8",
+                  title: savedMachines[1]?.title ?? "Vertical Machining Centres",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="14" y="50" width="36" height="6" rx="1.5" />
+                      <rect x="24" y="10" width="16" height="40" rx="2" />
+                      <rect x="18" y="18" width="28" height="10" rx="1.5" />
+                      <path d="M32 28v10M20 42h24" />
+                    </svg>
+                  ),
+                },
+                {
+                  count: savedMachines[2]?.count ?? "12",
+                  title: savedMachines[2]?.title ?? "Milling Machines",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="8" y="36" width="48" height="6" rx="1.5" />
+                      <path d="M16 36V12h12v24" />
+                      <path d="M28 18h20v6H28z" />
+                      <path d="M40 24v8M26 30h24" />
+                    </svg>
+                  ),
+                },
+                {
+                  count: savedMachines[3]?.count ?? "13",
+                  title:
+                    savedMachines[3]?.title ??
+                    "6- Surface Grinders, 4-Centerless grinding, 3- Cylindrical grinding",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="32" cy="28" r="14" />
+                      <circle cx="32" cy="28" r="5" />
+                      <rect x="10" y="46" width="44" height="6" rx="1.5" />
+                    </svg>
+                  ),
+                },
+                {
+                  count: savedMachines[4]?.count ?? "12",
+                  title: savedMachines[4]?.title ?? "Drilling / Multi-head Units",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="18" y="48" width="28" height="8" rx="1.5" />
+                      <path d="M32 48V18" />
+                      <rect x="20" y="10" width="24" height="10" rx="2" />
+                      <path d="M26 20v12M38 20v12M20 36h24" />
+                    </svg>
+                  ),
+                },
+                {
+                  count: savedMachines[5]?.count ?? "2",
+                  title: savedMachines[5]?.title ?? "Lapping Machines",
+                  icon: (
+                    <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="14" y="34" width="36" height="20" rx="2" />
+                      <rect x="18" y="24" width="28" height="10" rx="1.5" />
+                      <path d="M26 14h12v10H26z" />
+                      <path d="M22 44h20" />
+                    </svg>
+                  ),
+                },
+              ].map((machine, idx) => (
+                <div
+                  key={`${machine.title}-${idx}`}
+                  className="gsap-fac-item group bg-white rounded-xl border border-gray-200/80 shadow-[0_4px_16px_rgba(15,41,66,0.05)] hover:border-[#E87817]/50 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(15,41,66,0.09)] transition-all duration-300 p-3.5 flex items-center gap-3"
+                >
+                  <div className="shrink-0 text-[#0f2942] group-hover:text-[#E87817] transition-colors duration-300">
+                    {machine.icon}
+                  </div>
+                  <span className="w-px h-10 bg-[#E87817]/40 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-xl sm:text-2xl font-extrabold text-[#E87817] leading-none tracking-tight">
+                      {machine.count}
+                    </p>
+                    <p className="text-xs font-semibold text-[#0f2942] leading-snug mt-1">
+                      {machine.title}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Tagline */}
+          <div className="gsap-fac-item flex items-center justify-center gap-3 pt-1">
+            <span className="hidden sm:block h-[1.5px] flex-1 max-w-[100px] bg-[#E87817]" aria-hidden="true" />
+            <p className="text-center text-xs sm:text-sm font-bold italic text-[#0f2942]">
+              {facTagline}
+            </p>
+            <span className="hidden sm:block h-[1.5px] flex-1 max-w-[100px] bg-[#E87817]" aria-hidden="true" />
+          </div>
         </div>
       </section>
       )}

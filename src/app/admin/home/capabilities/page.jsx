@@ -10,6 +10,7 @@ import {
   ImagePlus,
   AlertCircle,
   Pencil,
+  GripVertical,
 } from "lucide-react";
 import {
   useGetHomeContentQuery,
@@ -61,6 +62,10 @@ export default function AdminHomeCapabilitiesPage() {
   const [editingIndex, setEditingIndex] = useState(null); // null = Add new card
   const [draftCard, setDraftCard] = useState(EMPTY_CARD);
 
+  // Drag-and-drop state
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dropIndex, setDropIndex] = useState(null);
+
   useEffect(() => {
     if (!fetchedData) return;
     const normalized = normalizeCapabilities(fetchedData);
@@ -104,7 +109,10 @@ export default function AdminHomeCapabilitiesPage() {
     if (!file) return;
     if (errorMsg) setErrorMsg("");
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: draftCard.image,
+        prefix: "capability",
+      });
       setDraftCard((prev) => ({ ...prev, image: url }));
     } catch (err) {
       setErrorMsg(err?.message || "Unable to upload image right now.");
@@ -131,6 +139,44 @@ export default function AdminHomeCapabilitiesPage() {
   const removeItem = (id) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
     if (savedMsg) setSavedMsg("");
+  };
+
+  const onDragStart = (e, index) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const onDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dropIndex !== index) {
+      setDropIndex(index);
+    }
+  };
+
+  const performDrop = (targetIndex) => {
+    if (dragIndex === null || dragIndex === targetIndex) {
+      setDragIndex(null);
+      setDropIndex(null);
+      return;
+    }
+
+    setItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(dragIndex, 1);
+      if (!moved) return prev;
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+
+    setDragIndex(null);
+    setDropIndex(null);
+    if (savedMsg) setSavedMsg("");
+  };
+
+  const onDragEnd = () => {
+    setDragIndex(null);
+    setDropIndex(null);
   };
 
   const handleReset = () => {
@@ -258,7 +304,7 @@ export default function AdminHomeCapabilitiesPage() {
                 Capability Cards ({items.length})
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Click &ldquo;Add Card&rdquo; or &ldquo;Edit&rdquo; to open the popup editor.
+                Click &ldquo;Add Card&rdquo; or &ldquo;Edit&rdquo; to open the popup editor. Drag and drop cards to reorder, then click &ldquo;Save Changes&rdquo;.
               </p>
             </div>
 
@@ -278,56 +324,93 @@ export default function AdminHomeCapabilitiesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {items.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="group rounded-xl border border-gray-200 bg-white overflow-hidden shadow-[0_2px_8px_rgba(21,24,29,0.04)] flex flex-col"
-                >
-                  <div className="h-32 w-full bg-[#F3F5F9] overflow-hidden flex items-center justify-center">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.title || `Capability ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <ImagePlus size={22} className="text-gray-300" aria-hidden="true" />
-                    )}
-                  </div>
+              {items.map((item, idx) => {
+                const isDragging = dragIndex === idx;
+                const isOver = dropIndex === idx && dragIndex !== null && dragIndex !== idx;
 
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-[#15181D] truncate">
-                        {item.title || `Card ${idx + 1}`}
-                      </h3>
-                      <p className="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">
-                        {item.description || "No description"}
-                      </p>
+                return (
+                  <div
+                    key={item.id}
+                    draggable
+                    onDragStart={(e) => onDragStart(e, idx)}
+                    onDragOver={(e) => onDragOver(e, idx)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      performDrop(idx);
+                    }}
+                    onDragEnd={onDragEnd}
+                    className={`group relative rounded-xl border bg-white overflow-hidden shadow-[0_2px_8px_rgba(21,24,29,0.04)] flex flex-col cursor-grab active:cursor-grabbing transition-all select-none ${
+                      isDragging
+                        ? "opacity-40 scale-95 border-[#F28C28]"
+                        : isOver
+                          ? "border-[#F28C28] ring-2 ring-[#F28C28]/30 scale-[1.02]"
+                          : "border-gray-200 hover:border-[#F28C28]/60 hover:shadow-md"
+                    }`}
+                  >
+                    <div className="relative h-32 w-full bg-[#F3F5F9] overflow-hidden flex items-center justify-center">
+                      <span
+                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#15181D] shadow-sm backdrop-blur-xs"
+                        aria-hidden="true"
+                      >
+                        <GripVertical
+                          size={12}
+                          className="text-gray-400 group-hover:text-[#F28C28] transition-colors"
+                        />
+                        <span>#{idx + 1}</span>
+                      </span>
+
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.title || `Capability ${idx + 1}`}
+                          draggable={false}
+                          className="h-full w-full object-cover pointer-events-none"
+                        />
+                      ) : (
+                        <ImagePlus size={22} className="text-gray-300" aria-hidden="true" />
+                      )}
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(idx)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#15181D] hover:bg-[#F28C28] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors cursor-pointer"
-                      >
-                        <Pencil size={12} aria-hidden="true" />
-                        <span>Edit</span>
-                      </button>
+                    <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#15181D] truncate">
+                          {item.title || `Card ${idx + 1}`}
+                        </h3>
+                        <p className="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">
+                          {item.description || "No description"}
+                        </p>
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.id)}
-                        aria-label={`Remove ${item.title || `Card ${idx + 1}`}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition-colors cursor-pointer"
-                      >
-                        <Trash2 size={12} aria-hidden="true" />
-                        <span>Remove</span>
-                      </button>
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditModal(idx);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#15181D] hover:bg-[#F28C28] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                        >
+                          <Pencil size={12} aria-hidden="true" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeItem(item.id);
+                          }}
+                          aria-label={`Remove ${item.title || `Card ${idx + 1}`}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={12} aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

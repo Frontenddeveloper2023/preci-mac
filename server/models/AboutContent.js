@@ -27,10 +27,10 @@ const AboutContentSchema = new mongoose.Schema(
       stat1: {
         type: StatCardSchema,
         default: () => ({
-          label: "ESTABLISHED",
-          value: "2001",
-          suffix: "",
-          subtitle: "Bengaluru, India",
+          label: "MANUFACTURING FLOOR SPACE",
+          value: "17,000",
+          suffix: "sq.ft.",
+          subtitle: "Modern Facility",
         }),
       },
       stat2: {
@@ -40,6 +40,15 @@ const AboutContentSchema = new mongoose.Schema(
           value: "25",
           suffix: "+",
           subtitle: "Years of Excellence",
+        }),
+      },
+      stat3: {
+        type: StatCardSchema,
+        default: () => ({
+          label: "MAJOR OEM CUSTOMERS SERVED",
+          value: "7",
+          suffix: "+",
+          subtitle: "Trusted OEM Partners",
         }),
       },
     },
@@ -67,9 +76,76 @@ const AboutContentSchema = new mongoose.Schema(
       topImage: { type: String, default: "", trim: true },
       bottomImage: { type: String, default: "", trim: true },
     },
+    facilities: {
+      isVisible: { type: Boolean, default: true },
+      infoTag: { type: String, default: "FACILITIES", trim: true },
+      heading: { type: String, default: "Infrastructure Currently Installed", trim: true },
+      description: {
+        type: String,
+        default:
+          "Our state-of-the-art manufacturing setup is equipped with advanced machinery and spacious facilities to deliver precision and excellence.",
+        trim: true,
+      },
+      image: { type: String, default: "", trim: true },
+      unit1Title: { type: String, default: "Unit – I", trim: true },
+      unit1Area: { type: String, default: "17,000", trim: true },
+      unit1Label: { type: String, default: "SQ. FT. FLOOR SPACE", trim: true },
+      unit2Title: { type: String, default: "Unit – II", trim: true },
+      unit2Area: { type: String, default: "8,000", trim: true },
+      unit2Label: { type: String, default: "SQ. FT. FLOOR SPACE", trim: true },
+      totalTitle: { type: String, default: "TOTAL AREA IN OPERATION", trim: true },
+      totalArea: { type: String, default: "25,000", trim: true },
+      totalDescription: {
+        type: String,
+        default:
+          "Sq. Feet across two manufacturing units, with additional capacity reserved for planned expansion.",
+        trim: true,
+      },
+      capabilitiesHeading: {
+        type: String,
+        default: "Manufacturing Capabilities",
+        trim: true,
+      },
+      machines: {
+        type: [
+          new mongoose.Schema(
+            {
+              count: { type: String, default: "", trim: true },
+              title: { type: String, default: "", trim: true },
+            },
+            { _id: false }
+          ),
+        ],
+        default: () => [
+          { count: "20", title: "CNC Turning Centres" },
+          { count: "8", title: "Vertical Machining Centres" },
+          { count: "12", title: "Milling Machines" },
+          {
+            count: "13",
+            title: "6- Surface Grinders, 4-Centerless grinding, 3- Cylindrical grinding",
+          },
+          { count: "12", title: "Drilling / Multi-head Units" },
+          { count: "2", title: "Lapping Machines" },
+        ],
+      },
+      tagline: {
+        type: String,
+        default:
+          "At Preci-Mac, we maintain sufficient space for present activities and for any proposed expansion.",
+        trim: true,
+      },
+    },
   },
   { timestamps: true }
 );
+
+if (
+  mongoose.models.AboutContent &&
+  (!mongoose.models.AboutContent.schema.path("overview.stat3") ||
+    !mongoose.models.AboutContent.schema.path("facilities"))
+) {
+  delete mongoose.models.AboutContent;
+}
 
 export const AboutContent =
   mongoose.models.AboutContent ||

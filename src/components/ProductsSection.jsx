@@ -68,7 +68,7 @@ export default function ProductsSection({ data, products = [] }) {
       className="relative py-10 sm:py-20 bg-white text-[#1e242b] overflow-hidden"
     >
 
-      <div className="relative z-10 max-w-[1400px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-[30px]">
+      <div className="relative z-10 max-w-350 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-[30px]">
         {/* Header */}
         {(infoTag || heading || description) && (
           <div className="text-center max-w-2xl xl:max-w-none mx-auto mb-12">
@@ -125,8 +125,9 @@ export default function ProductsSection({ data, products = [] }) {
     >
       <img
         src={product.image}
-        alt={product.name}
+        alt={product.name || "PRECI-MAC precision machined component"}
         loading="lazy"
+        decoding="async"
         className="w-full h-auto sm:h-full object-contain object-top sm:object-center p-0 sm:p-4 transition-transform duration-700 ease-out group-hover:scale-105"
       />
       <div className="gsap-prod-title opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-6 pointer-events-none relative sm:absolute sm:inset-x-0 sm:bottom-0 bg-[#E87817] px-3.5 py-2 text-center shadow-md">

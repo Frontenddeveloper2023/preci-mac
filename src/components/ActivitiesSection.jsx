@@ -116,6 +116,8 @@ export default function ActivitiesSection({ data, activities = [] }) {
         <img
           src={withBasePath("/images/bg2.jpg")}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       </div>
@@ -157,8 +159,9 @@ export default function ActivitiesSection({ data, activities = [] }) {
                 <div className="relative h-52 w-full overflow-hidden bg-gray-200">
                   <img
                     src={item.coverImage}
-                    alt={item.title}
+                    alt={item.title || "PRECI-MAC activity"}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   {(day || month) && (

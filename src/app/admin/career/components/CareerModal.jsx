@@ -157,7 +157,7 @@ export default function CareerModal({
   return createPortal(
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
@@ -221,7 +221,7 @@ export default function CareerModal({
               />
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">
                 Experience
               </label>
@@ -232,21 +232,6 @@ export default function CareerModal({
                   setFormData((prev) => ({ ...prev, experience: e.target.value }))
                 }
                 placeholder="e.g. 1–3 Years Experience"
-                className="w-full rounded-xl border border-gray-200 bg-[#F3F5F9]/60 px-3.5 py-2 text-sm text-[#15181D] outline-none focus:border-[#F28C28] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">
-                Resume Email Subject
-              </label>
-              <input
-                type="text"
-                value={formData.emailSubject}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, emailSubject: e.target.value }))
-                }
-                placeholder="Auto-generated if left blank"
                 className="w-full rounded-xl border border-gray-200 bg-[#F3F5F9]/60 px-3.5 py-2 text-sm text-[#15181D] outline-none focus:border-[#F28C28] focus:bg-white"
               />
             </div>

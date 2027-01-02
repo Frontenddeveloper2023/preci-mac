@@ -35,6 +35,7 @@ export const ADMIN_NAV_ITEMS = [
       { label: "Company Overview", href: "/admin/about/overview", sectionKey: "overview" },
       { label: "Vision, Mission & Values", href: "/admin/about/principles", sectionKey: "principles" },
       { label: "Quality Standards", href: "/admin/about/quality", sectionKey: "quality" },
+      { label: "Facilities", href: "/admin/about/facilities", sectionKey: "facilities" },
     ],
   },
   {

@@ -59,7 +59,10 @@ export default function TeamMemberModal({
     if (!file) return;
     setErrorMsg("");
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData.image,
+        prefix: "team",
+      });
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (err) {
       setErrorMsg(err?.message || "Unable to upload image right now.");
@@ -85,7 +88,7 @@ export default function TeamMemberModal({
   return createPortal(
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
@@ -141,6 +144,10 @@ export default function TeamMemberModal({
                 className="hidden"
               />
             </label>
+
+            <p className="text-[11px] text-gray-500 text-center leading-snug">
+              Recommended: <span className="font-semibold text-[#15181D]">600 × 750 px</span> (4:5 Portrait) or <span className="font-semibold text-[#15181D]">600 × 600 px</span> (1:1) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+            </p>
           </div>
 
           {/* Name */}

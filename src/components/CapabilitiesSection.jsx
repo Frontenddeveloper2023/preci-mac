@@ -198,8 +198,9 @@ export default function CapabilitiesSection({ data }) {
               {/* Full-Bleed Card Image */}
               <img
                 src={item.image}
-                alt={item.title}
+                alt={item.title || "PRECI-MAC capability"}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
 

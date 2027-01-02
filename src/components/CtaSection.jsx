@@ -109,6 +109,7 @@ export default function OurCustomersSection({ data }) {
         src={customer.src}
         alt={customer.name || "Customer logo"}
         loading="lazy"
+        decoding="async"
         draggable={false}
         className="max-h-14 sm:max-h-16 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
       />

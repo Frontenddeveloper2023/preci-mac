@@ -341,7 +341,7 @@ export default function AboutUsSection({ data }) {
                 </div>
               </div>
             </div>
-            <div className="gsap-about-badge relative z-[2] mt-5 sm:mt-6 w-full max-w-[380px] flex items-center justify-center gap-3">
+            <div className="gsap-about-badge relative z-[2] mt-5 sm:mt-6 w-full max-w-[380px] sm:max-w-none sm:w-[340px] lg:w-[380px] sm:self-end sm:translate-x-[10px] sm:pl-[86px] lg:pl-[96px] flex items-center justify-center gap-3">
               <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent to-[#E87817]" aria-hidden="true" />
               <p className="px-4 py-1.5 rounded-full bg-[#1e242b] text-white text-xs sm:text-sm font-semibold tracking-[0.16em]  shadow-md border border-[#E87817]/40 whitespace-nowrap">
                 {"Precision & Quality".split("").map((char, i) => (

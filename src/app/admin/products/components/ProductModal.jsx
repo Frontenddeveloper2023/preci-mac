@@ -55,7 +55,10 @@ export default function ProductModal({
     if (!file) return;
     setErrorMsg("");
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData.image,
+        prefix: "product",
+      });
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (err) {
       setErrorMsg(err?.message || "Unable to upload image right now.");
@@ -79,7 +82,7 @@ export default function ProductModal({
   return createPortal(
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
@@ -144,6 +147,9 @@ export default function ProductModal({
                 />
               </label>
             )}
+            <p className="text-[11px] text-gray-500 text-center mt-1.5 leading-snug">
+              Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; Max 500 KB – 1 MB
+            </p>
           </div>
 
           {/* Product Name */}

@@ -40,11 +40,24 @@ export async function GET(_request, context) {
 
     const filePath = path.join(UPLOADS_DIR, rawName);
     const data = await readFile(filePath);
+    const etag = `"${rawName}-${data.byteLength}"`;
+
+    if (_request.headers.get("if-none-match") === etag) {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
+    }
 
     return new NextResponse(data, {
       status: 200,
       headers: {
         "Content-Type": contentType,
+        "Content-Length": String(data.byteLength),
+        ETag: etag,
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
       },

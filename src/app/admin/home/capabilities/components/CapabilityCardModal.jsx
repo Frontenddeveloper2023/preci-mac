@@ -31,11 +31,12 @@ export default function CapabilityCardModal({
       role="dialog"
       aria-modal="true"
       aria-label={editingIndex === null ? "Add Capability Card" : "Edit Capability Card"}
-      onClick={onClose}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
     >
       <div
         className="w-full max-w-sm max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden admin-page-enter"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-[#15181D] text-white shrink-0">
           <h3 className="text-sm font-bold tracking-wide">
@@ -78,6 +79,9 @@ export default function CapabilityCardModal({
               onChange={(e) => onSelectImage(e.target.files?.[0])}
             />
           </label>
+          <p className="text-[11px] text-gray-500 text-center leading-snug -mt-1.5">
+            Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) &middot; Max 500 KB – 1 MB
+          </p>
 
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1.5">

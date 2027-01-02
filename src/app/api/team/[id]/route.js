@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { TeamMember } from "../../../../../server/models/TeamMember";
+import { deleteUploadedFile } from "@/lib/serverUploads";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -62,6 +63,7 @@ export async function PUT(request, { params }) {
     if (typeof body?.isActive === "boolean") updates.isActive = body.isActive;
 
     await connectDB();
+    const existing = await TeamMember.findById(id).lean();
     const updated = await TeamMember.findByIdAndUpdate(
       id,
       { $set: updates },
@@ -73,6 +75,10 @@ export async function PUT(request, { params }) {
         { success: false, message: "Team member not found." },
         { status: 404 }
       );
+    }
+
+    if (existing?.image && existing.image !== updated.image) {
+      await deleteUploadedFile(existing.image);
     }
 
     revalidatePath("/our-team");
@@ -111,6 +117,10 @@ export async function DELETE(request, { params }) {
         { success: false, message: "Team member not found." },
         { status: 404 }
       );
+    }
+
+    if (deleted.image) {
+      await deleteUploadedFile(deleted.image);
     }
 
     revalidatePath("/our-team");

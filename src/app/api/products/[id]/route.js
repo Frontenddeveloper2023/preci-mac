@@ -4,6 +4,8 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { Product } from "../../../../../server/models/Product";
+import { HomeContent } from "../../../../../server/models/HomeContent";
+import { deleteUploadedFile } from "@/lib/serverUploads";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -63,6 +65,7 @@ export async function PUT(request, { params }) {
     if (typeof body?.isActive === "boolean") updates.isActive = body.isActive;
 
     await connectDB();
+    const existing = await Product.findById(id).lean();
     const updated = await Product.findByIdAndUpdate(
       id,
       { $set: updates },
@@ -74,6 +77,10 @@ export async function PUT(request, { params }) {
         { success: false, message: "Product not found." },
         { status: 404 }
       );
+    }
+
+    if (existing?.image && existing.image !== updated.image) {
+      await deleteUploadedFile(existing.image);
     }
 
     revalidatePath("/");
@@ -113,6 +120,15 @@ export async function DELETE(request, { params }) {
         { success: false, message: "Product not found." },
         { status: 404 }
       );
+    }
+
+    await HomeContent.updateOne(
+      { key: "home" },
+      { $pull: { "productsSection.selectedProductIds": String(id) } }
+    );
+
+    if (deleted.image) {
+      await deleteUploadedFile(deleted.image);
     }
 
     revalidatePath("/");

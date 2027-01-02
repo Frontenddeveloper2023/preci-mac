@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { CareerIntro } from "../../../../../server/models/CareerIntro";
+import { deleteUploadedFile } from "@/lib/serverUploads";
 
 export async function GET() {
   try {
@@ -54,11 +55,16 @@ export async function PUT(request) {
     }
 
     await connectDB();
+    const existing = await CareerIntro.findOne({ key: "career-intro" }).lean();
     const updated = await CareerIntro.findOneAndUpdate(
       { key: "career-intro" },
       { $set: updates },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+
+    if (existing?.image && existing.image !== updated.image) {
+      await deleteUploadedFile(existing.image);
+    }
 
     revalidatePath("/career");
 

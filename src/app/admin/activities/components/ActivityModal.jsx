@@ -87,7 +87,10 @@ export default function ActivityModal({
     if (!file) return;
     setErrorMsg("");
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData.coverImage,
+        prefix: "activity-cover",
+      });
       setFormData((prev) => ({
         ...prev,
         coverImage: url,
@@ -103,7 +106,9 @@ export default function ActivityModal({
     if (files.length === 0) return;
     setErrorMsg("");
     try {
-      const urls = await Promise.all(files.map((file) => uploadImageFile(file)));
+      const urls = await Promise.all(
+        files.map((file) => uploadImageFile(file, { prefix: "activity" }))
+      );
       setFormData((prev) => ({
         ...prev,
         photos: [
@@ -174,7 +179,7 @@ export default function ActivityModal({
   return createPortal(
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
@@ -242,6 +247,9 @@ export default function ActivityModal({
                 />
               </label>
             )}
+            <p className="text-[11px] text-gray-500 mt-1.5">
+              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+            </p>
           </div>
 
           {/* Title & Date */}
@@ -319,6 +327,9 @@ export default function ActivityModal({
                 />
               </label>
             </div>
+            <p className="text-[11px] text-gray-500 -mt-1.5">
+              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; Max 500 KB – 1 MB each
+            </p>
 
             {formData.photos.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

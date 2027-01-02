@@ -70,6 +70,17 @@ export default function AdminHomeProductsPage() {
     setFormData(normalized);
   }, [fetchedData]);
 
+  // Clean up any stale/deleted product IDs once products list is loaded
+  useEffect(() => {
+    if (loadingProducts) return;
+    const validIdsSet = new Set(allProducts.map((p) => String(p._id)));
+    setFormData((prev) => {
+      const cleaned = prev.selectedProductIds.filter((id) => validIdsSet.has(String(id)));
+      if (cleaned.length === prev.selectedProductIds.length) return prev;
+      return { ...prev, selectedProductIds: cleaned };
+    });
+  }, [allProducts, loadingProducts]);
+
   useEffect(() => {
     if (fetchError) {
       setErrorMsg(fetchError?.data?.message || "Failed to load products section.");
@@ -136,9 +147,18 @@ export default function AdminHomeProductsPage() {
     setErrorMsg("");
 
     try {
+      const validIdsSet = new Set(allProducts.map((p) => String(p._id)));
+      const cleanedPayload = loadingProducts
+        ? formData
+        : {
+            ...formData,
+            selectedProductIds: formData.selectedProductIds.filter((id) =>
+              validIdsSet.has(String(id))
+            ),
+          };
       const updated = await updateSection({
         section: "productsSection",
-        data: formData,
+        data: cleanedPayload,
       }).unwrap();
       const normalized = normalizeProductsSection(updated);
       setInitialData(normalized);
@@ -149,8 +169,14 @@ export default function AdminHomeProductsPage() {
     }
   };
 
+  const validSelectedIds = loadingProducts
+    ? formData.selectedProductIds
+    : formData.selectedProductIds.filter((id) =>
+        allProducts.some((p) => String(p._id) === String(id))
+      );
+
   const selectedProducts = allProducts.filter((p) =>
-    formData.selectedProductIds.includes(String(p._id))
+    validSelectedIds.includes(String(p._id))
   );
 
   if (loading) {
@@ -266,7 +292,7 @@ export default function AdminHomeProductsPage() {
             >
               <ListChecks size={16} aria-hidden="true" />
               <span>
-                Select Products ({formData.selectedProductIds.length}/{formData.showCount})
+                Select Products ({validSelectedIds.length}/{formData.showCount})
               </span>
             </button>
           </div>
@@ -362,7 +388,7 @@ export default function AdminHomeProductsPage() {
         createPortal(
           <div
             className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-            onClick={(e) => {
+            onMouseDown={(e) => {
               if (e.target === e.currentTarget) setPickerOpen(false);
             }}
           >
@@ -371,7 +397,7 @@ export default function AdminHomeProductsPage() {
                 <div>
                   <h3 className="text-sm font-bold">Select Products for Homepage</h3>
                   <p className="text-[11px] text-gray-400">
-                    {formData.selectedProductIds.length} of {formData.showCount} selected
+                    {validSelectedIds.length} of {formData.showCount} selected
                   </p>
                 </div>
                 <button
@@ -401,12 +427,12 @@ export default function AdminHomeProductsPage() {
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {allProducts.map((product) => {
-                      const isSelected = formData.selectedProductIds.includes(
+                      const isSelected = validSelectedIds.includes(
                         String(product._id)
                       );
                       const limitReached =
                         !isSelected &&
-                        formData.selectedProductIds.length >= formData.showCount;
+                        validSelectedIds.length >= formData.showCount;
                       return (
                         <button
                           key={product._id}

@@ -118,7 +118,10 @@ export default function AdminAboutQualityPage() {
     if (!file) return;
     clearMessages();
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData[slotKey],
+        prefix: "about-quality",
+      });
       setFormData((prev) => ({
         ...prev,
         [slotKey]: url,
@@ -368,6 +371,9 @@ export default function AdminAboutQualityPage() {
                 Click any shape to upload
               </span>
             </div>
+            <p className="text-[11px] text-gray-500 leading-snug -mt-2">
+              Main Oval: <span className="font-semibold text-[#15181D]">600 × 800 px</span> (3:4) &middot; Circles: <span className="font-semibold text-[#15181D]">500 × 500 px</span> (1:1) &middot; Max 500 KB – 1 MB
+            </p>
 
             <div className="flex-1 flex items-center justify-center py-2">
               <div className="relative w-full max-w-[380px] h-[270px] sm:h-[310px]">

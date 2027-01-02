@@ -25,16 +25,22 @@ const EMPTY_OVERVIEW = {
   image: "",
   content: "",
   stat1: {
-    label: "",
-    value: "",
-    suffix: "",
-    subtitle: "",
+    label: "MANUFACTURING FLOOR SPACE",
+    value: "17,000",
+    suffix: "sq.ft.",
+    subtitle: "Modern Facility",
   },
   stat2: {
-    label: "",
-    value: "",
-    suffix: "",
-    subtitle: "",
+    label: "EXPERIENCE",
+    value: "25",
+    suffix: "+",
+    subtitle: "Years of Excellence",
+  },
+  stat3: {
+    label: "MAJOR OEM CUSTOMERS SERVED",
+    value: "7",
+    suffix: "+",
+    subtitle: "Trusted OEM Partners",
   },
 };
 
@@ -45,16 +51,22 @@ function normalizeOverview(data) {
     image: data?.image || "",
     content: data?.content || "",
     stat1: {
-      label: data?.stat1?.label || "",
-      value: data?.stat1?.value || "",
-      suffix: data?.stat1?.suffix || "",
-      subtitle: data?.stat1?.subtitle || "",
+      label: data?.stat1?.label || "MANUFACTURING FLOOR SPACE",
+      value: data?.stat1?.value || "17,000",
+      suffix: data?.stat1?.suffix ?? "sq.ft.",
+      subtitle: data?.stat1?.subtitle || "Modern Facility",
     },
     stat2: {
-      label: data?.stat2?.label || "",
-      value: data?.stat2?.value || "",
-      suffix: data?.stat2?.suffix || "",
-      subtitle: data?.stat2?.subtitle || "",
+      label: data?.stat2?.label || "EXPERIENCE",
+      value: data?.stat2?.value || "25",
+      suffix: data?.stat2?.suffix ?? "+",
+      subtitle: data?.stat2?.subtitle || "Years of Excellence",
+    },
+    stat3: {
+      label: data?.stat3?.label || "MAJOR OEM CUSTOMERS SERVED",
+      value: data?.stat3?.value || "7",
+      suffix: data?.stat3?.suffix ?? "+",
+      subtitle: data?.stat3?.subtitle || "Trusted OEM Partners",
     },
   };
 }
@@ -115,7 +127,10 @@ export default function AdminAboutOverviewPage() {
     if (!file) return;
     clearMessages();
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData.image,
+        prefix: "about-overview",
+      });
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (err) {
       setErrorMsg(err?.message || "Unable to upload image right now.");
@@ -266,6 +281,9 @@ export default function AdminAboutOverviewPage() {
                 />
               </label>
             )}
+            <p className="text-[11px] text-gray-500 mt-1.5">
+              Recommended: <span className="font-semibold text-[#15181D]">800 × 1000 px</span> (4:5 Portrait) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+            </p>
           </div>
 
           {/* Rich Text Editor */}
@@ -290,14 +308,14 @@ export default function AdminAboutOverviewPage() {
             Highlight Stat Cards
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               {
                 key: "stat1",
-                title: "ESTABLISHED",
-                subtitle: "Bengaluru, India",
-                placeholder: "e.g. 2001",
-                suffix: "",
+                title: "FLOOR SPACE",
+                subtitle: "Manufacturing Floor Space",
+                placeholder: "e.g. 17,000",
+                suffix: "sq.ft.",
               },
               {
                 key: "stat2",
@@ -306,16 +324,23 @@ export default function AdminAboutOverviewPage() {
                 placeholder: "e.g. 25",
                 suffix: "+",
               },
+              {
+                key: "stat3",
+                title: "OEM CUSTOMERS",
+                subtitle: "Major OEM Customers Served",
+                placeholder: "e.g. 7",
+                suffix: "+",
+              },
             ].map(({ key, title, subtitle, placeholder, suffix }) => (
               <div
                 key={key}
                 className="rounded-xl border border-gray-200 bg-[#F3F5F9]/45 p-4 space-y-2.5"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#15181D]">
                     {title}
                   </span>
-                  <span className="text-[11px] font-medium text-gray-500">
+                  <span className="text-[11px] font-medium text-gray-500 text-right">
                     {subtitle}
                   </span>
                 </div>
@@ -331,11 +356,11 @@ export default function AdminAboutOverviewPage() {
                       onChange={(e) => handleStatChange(key, "value", e.target.value)}
                       placeholder={placeholder}
                       className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-[#15181D] outline-none focus:border-[#F28C28] focus:ring-2 focus:ring-[#F28C28]/15 ${
-                        suffix ? "pr-8" : ""
+                        suffix ? "pr-14" : ""
                       }`}
                     />
                     {suffix && (
-                      <span className="pointer-events-none absolute right-3 text-sm font-bold text-[#F28C28]">
+                      <span className="pointer-events-none absolute right-3 text-xs font-bold text-[#F28C28]">
                         {suffix}
                       </span>
                     )}

@@ -153,7 +153,7 @@ export default function TeamPageContent({ introData, membersData = [] }) {
                 {highlightCards.map((card, idx) => (
                   <div
                     key={idx}
-                    className={`bg-[#f8fafc] rounded-xl p-5 border-l-4 ${card.borderClass} shadow-sm hover:-translate-y-0.5 transition-transform duration-300`}
+                    className={`bg-[#f8fafc] rounded-xl p-5 border border-gray-200/80 border-l-4 ${card.borderClass} shadow-sm hover:-translate-y-0.5 transition-transform duration-300`}
                   >
                     {card.data?.title && (
                       <div className="flex items-center gap-2.5">
@@ -197,7 +197,7 @@ export default function TeamPageContent({ introData, membersData = [] }) {
             {teamMembers.map((member, idx) => {
               const pillColors = [
                 "bg-[#fde68a]",
-                "bg-[#fdf2f8]",
+                "bg-[#fbcfe8]",
                 "bg-[#e0e7ff]",
                 "bg-[#fed7aa]",
               ];
@@ -215,14 +215,14 @@ export default function TeamPageContent({ introData, membersData = [] }) {
                       {member.designation}
                     </p>
                   </div>
-                  <div className="w-full h-[68%] rounded-full overflow-hidden flex items-center justify-center bg-[#14171c]/10">
+                  <div className="w-full h-[68%] rounded-full overflow-hidden flex items-end justify-center bg-white">
                     {member.image ? (
                       <img
                         src={member.image}
                         alt={member.name}
                         loading={idx < 4 ? "eager" : "lazy"}
                         decoding={idx < 4 ? "sync" : "async"}
-                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain object-bottom pt-2 transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
                       <svg

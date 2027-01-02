@@ -3,8 +3,9 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { AboutContent } from "../../../../../server/models/AboutContent";
+import { cleanupRemovedUploadFiles } from "@/lib/serverUploads";
 
-const ALLOWED_SECTIONS = ["overview", "principles", "quality"];
+const ALLOWED_SECTIONS = ["overview", "principles", "quality", "facilities"];
 
 function isValidSection(section) {
   return ALLOWED_SECTIONS.includes(section);
@@ -76,6 +77,9 @@ export async function PUT(request, { params }) {
 
     await connectDB();
 
+    const existingDoc = await AboutContent.findOne({ key: "about" }).lean();
+    const previousSection = existingDoc?.[section] ?? null;
+
     const updates = {};
     for (const [field, value] of Object.entries(payload)) {
       updates[`${section}.${field}`] = value;
@@ -86,6 +90,10 @@ export async function PUT(request, { params }) {
       { $set: updates },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+
+    if (previousSection) {
+      await cleanupRemovedUploadFiles(previousSection, updated[section]);
+    }
 
     revalidatePath("/about");
 

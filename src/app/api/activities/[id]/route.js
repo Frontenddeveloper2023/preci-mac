@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { Activity } from "../../../../../server/models/Activity";
+import { cleanupRemovedUploadFiles } from "@/lib/serverUploads";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -75,6 +76,7 @@ export async function PUT(request, { params }) {
     if (typeof body?.isActive === "boolean") updates.isActive = body.isActive;
 
     await connectDB();
+    const existing = await Activity.findById(id).lean();
     const updated = await Activity.findByIdAndUpdate(
       id,
       { $set: updates },
@@ -86,6 +88,10 @@ export async function PUT(request, { params }) {
         { success: false, message: "Activity not found." },
         { status: 404 }
       );
+    }
+
+    if (existing) {
+      await cleanupRemovedUploadFiles(existing, updated.toObject());
     }
 
     revalidatePath("/");
@@ -126,6 +132,8 @@ export async function DELETE(request, { params }) {
         { status: 404 }
       );
     }
+
+    await cleanupRemovedUploadFiles(deleted.toObject(), null);
 
     revalidatePath("/");
     revalidatePath("/activities");

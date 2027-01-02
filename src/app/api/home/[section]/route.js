@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { HomeContent } from "../../../../../server/models/HomeContent";
+import { cleanupRemovedUploadFiles } from "@/lib/serverUploads";
 
 const ALLOWED_SECTIONS = [
   "hero",
@@ -78,6 +79,9 @@ export async function PUT(request, { params }) {
 
     await connectDB();
 
+    const existingDoc = await HomeContent.findOne({ key: "home" }).lean();
+    const previousSection = existingDoc?.[section] ?? null;
+
     const updates = {};
     for (const [field, value] of Object.entries(payload)) {
       updates[`${section}.${field}`] = value;
@@ -88,6 +92,10 @@ export async function PUT(request, { params }) {
       { $set: updates },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+
+    if (previousSection) {
+      await cleanupRemovedUploadFiles(previousSection, updated[section]);
+    }
 
     revalidatePath("/");
 

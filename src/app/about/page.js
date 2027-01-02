@@ -19,21 +19,22 @@ async function getAboutContent() {
   try {
     await connectDB();
     const doc = await AboutContent.findOne({ key: "about" }).lean();
-    if (!doc) return { overview: null, principles: null, quality: null };
+    if (!doc) return { overview: null, principles: null, quality: null, facilities: null };
     const serialized = JSON.parse(JSON.stringify(doc));
     return {
       overview: serialized.overview || null,
       principles: serialized.principles || null,
       quality: serialized.quality || null,
+      facilities: serialized.facilities || null,
     };
   } catch (error) {
     console.error("[AboutPage] Failed to load about content:", error);
-    return { overview: null, principles: null, quality: null };
+    return { overview: null, principles: null, quality: null, facilities: null };
   }
 }
 
 export default async function AboutPage() {
-  const { overview, principles, quality } = await getAboutContent();
+  const { overview, principles, quality, facilities } = await getAboutContent();
 
   return (
     <>
@@ -68,6 +69,7 @@ export default async function AboutPage() {
         overviewData={overview}
         principlesData={principles}
         qualityData={quality}
+        facilitiesData={facilities}
       />
 
     </>

@@ -5,6 +5,7 @@ import {
   Building2,
   Target,
   ShieldCheck,
+  Factory,
   ArrowRight,
   Eye,
   EyeOff,
@@ -37,6 +38,13 @@ const ABOUT_SECTIONS = [
     href: "/admin/about/quality",
     icon: ShieldCheck,
   },
+  {
+    key: "facilities",
+    label: "Facilities",
+    description: "Infrastructure photo, floor space units, total area, and machine counts.",
+    href: "/admin/about/facilities",
+    icon: Factory,
+  },
 ];
 
 export default function AdminAboutPage() {
@@ -58,7 +66,7 @@ export default function AdminAboutPage() {
   const visibleCount = ABOUT_SECTIONS.filter((s) => isSectionVisible(s.key)).length;
 
   if (isLoading || (isFetching && !aboutContent)) {
-    return <HomeCardsSkeleton count={3} />;
+    return <HomeCardsSkeleton count={4} />;
   }
 
   return (
@@ -83,7 +91,7 @@ export default function AdminAboutPage() {
       </div>
 
       {/* Section Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {ABOUT_SECTIONS.map((section) => {
           const Icon = section.icon;
           const visible = isSectionVisible(section.key);

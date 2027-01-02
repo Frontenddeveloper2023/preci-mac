@@ -81,7 +81,10 @@ export default function AdminCareerIntroPage() {
     if (!file) return;
     clearMessages();
     try {
-      const url = await uploadImageFile(file);
+      const url = await uploadImageFile(file, {
+        oldUrl: formData.image,
+        prefix: "career",
+      });
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (err) {
       setErrorMsg(err?.message || "Unable to upload image right now.");
@@ -236,6 +239,9 @@ export default function AdminCareerIntroPage() {
                 />
               </label>
             )}
+            <p className="text-[11px] text-gray-500 mt-1.5">
+              Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+            </p>
           </div>
         </div>
 
