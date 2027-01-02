@@ -6,6 +6,7 @@ import { verifyAdminRequest } from "@/lib/auth";
 import { Product } from "../../../../../server/models/Product";
 import { HomeContent } from "../../../../../server/models/HomeContent";
 import { deleteUploadedFile } from "@/lib/serverUploads";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -85,6 +86,7 @@ export async function PUT(request, { params }) {
 
     revalidatePath("/");
     revalidatePath("/our-product");
+    notifyContentUpdated("products");
 
     return NextResponse.json({
       success: true,
@@ -133,6 +135,7 @@ export async function DELETE(request, { params }) {
 
     revalidatePath("/");
     revalidatePath("/our-product");
+    notifyContentUpdated("products");
 
     return NextResponse.json({
       success: true,

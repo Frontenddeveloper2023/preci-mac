@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { CareerIntro } from "../../../../../server/models/CareerIntro";
 import { deleteUploadedFile } from "@/lib/serverUploads";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 export async function GET() {
   try {
@@ -67,6 +68,7 @@ export async function PUT(request) {
     }
 
     revalidatePath("/career");
+    notifyContentUpdated("career");
 
     return NextResponse.json({
       success: true,

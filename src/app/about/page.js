@@ -5,7 +5,8 @@ import { connectDB } from "@/lib/db";
 import { getPageMetadata } from "@/lib/meta";
 import { AboutContent } from "../../../server/models/AboutContent";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return getPageMetadata("about", {

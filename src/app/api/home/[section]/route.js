@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { HomeContent } from "../../../../../server/models/HomeContent";
 import { cleanupRemovedUploadFiles } from "@/lib/serverUploads";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 const ALLOWED_SECTIONS = [
   "hero",
@@ -98,6 +99,7 @@ export async function PUT(request, { params }) {
     }
 
     revalidatePath("/");
+    notifyContentUpdated(`home:${section}`);
 
     return NextResponse.json({
       success: true,

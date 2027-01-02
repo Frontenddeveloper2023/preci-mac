@@ -282,7 +282,7 @@ export default function AdminAboutOverviewPage() {
               </label>
             )}
             <p className="text-[11px] text-gray-500 mt-1.5">
-              Recommended: <span className="font-semibold text-[#15181D]">800 × 1000 px</span> (4:5 Portrait) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">800 × 1000 px</span> (4:5 Portrait) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; JPG / WebP &middot; Max 500 KB
             </p>
           </div>
 

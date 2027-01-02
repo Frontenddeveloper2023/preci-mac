@@ -2,11 +2,18 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GoToTopButton from "@/components/GoToTopButton";
+import LiveUpdateListener from "@/components/LiveUpdateListener";
+import { withBasePath } from "@/lib/basePath";
 
 export const metadata = {
   title: "PRECI-MAC ENGINEERING ENTERPRISES | Precision Machined Components",
   description:
     "Established in 2001 in Bengaluru, PRECI-MAC Engineering Enterprises manufactures precision-machined components, castings, forgings, and hydraulic gear pump end covers.",
+  icons: {
+    icon: withBasePath("/preci-logo.png"),
+    shortcut: withBasePath("/preci-logo.png"),
+    apple: withBasePath("/preci-logo.png"),
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -21,6 +28,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body style={{ fontFamily: "'Poppins', sans-serif" }} suppressHydrationWarning>
+        <LiveUpdateListener />
         <Navbar />
         <main>{children}</main>
         <Footer />

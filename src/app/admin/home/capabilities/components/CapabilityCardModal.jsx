@@ -80,7 +80,7 @@ export default function CapabilityCardModal({
             />
           </label>
           <p className="text-[11px] text-gray-500 text-center leading-snug -mt-1.5">
-            Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) &middot; Max 500 KB – 1 MB
+            Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) &middot; Max 500 KB
           </p>
 
           <div>

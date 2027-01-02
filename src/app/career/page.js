@@ -4,7 +4,8 @@ import { getPageMetadata } from "@/lib/meta";
 import { Career } from "../../../server/models/Career";
 import { CareerIntro } from "../../../server/models/CareerIntro";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return getPageMetadata("career", {

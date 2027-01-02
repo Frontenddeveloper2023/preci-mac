@@ -278,7 +278,7 @@ export default function AdminHomeStrategicFocusPage() {
               />
             </label>
             <p className="text-[11px] text-gray-500 text-center leading-snug">
-              Recommended: <span className="font-semibold text-[#15181D]">900 × 675 px</span> (4:3 Landscape) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">900 × 675 px</span> (4:3 Landscape) &middot; JPG / WebP &middot; Max 500 KB
             </p>
           </div>
         </div>

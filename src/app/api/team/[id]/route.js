@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { TeamMember } from "../../../../../server/models/TeamMember";
 import { deleteUploadedFile } from "@/lib/serverUploads";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -82,6 +83,7 @@ export async function PUT(request, { params }) {
     }
 
     revalidatePath("/our-team");
+    notifyContentUpdated("team");
 
     return NextResponse.json({
       success: true,
@@ -124,6 +126,7 @@ export async function DELETE(request, { params }) {
     }
 
     revalidatePath("/our-team");
+    notifyContentUpdated("team");
 
     return NextResponse.json({
       success: true,

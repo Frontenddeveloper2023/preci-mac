@@ -87,7 +87,7 @@ export default function CareerPageContent({ introData, jobsData = [] }) {
       {/* Page Hero Banner */}
       <section className="relative bg-[#0b1120] text-white pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 overflow-hidden">
         <img
-          src={withBasePath("/images/Milestones4.jpg")}
+          src={withBasePath("/images/Milestones1.jpg")}
           alt=""
           loading="eager"
           fetchPriority="high"

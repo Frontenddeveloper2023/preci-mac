@@ -5,12 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { withBasePath } from "@/lib/basePath";
 import preciLogo from "../../public/preci-logo.png";
-import logoImg from "../../public/images/logo4.png";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
@@ -49,71 +45,88 @@ export default function Navbar() {
         delay: 0.1,
       });
 
-      let isCompressed = false;
+      let isCompressed = null;
 
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const scrollY = self.scroll();
-          const shouldCompress = scrollY > 24;
+      const applyHeaderState = (shouldCompress, immediate = false) => {
+        if (shouldCompress === isCompressed) return;
+        isCompressed = shouldCompress;
 
-          if (shouldCompress !== isCompressed) {
-            isCompressed = shouldCompress;
-            gsap.to(innerRef.current, {
-              maxWidth: shouldCompress ? "1360px" : "1500px",
-              borderRadius: shouldCompress ? "9999px" : "0px",
-              backgroundColor: shouldCompress ? "rgba(25, 28, 32, 0.55)" : "rgba(0, 0, 0, 0)",
-              backdropFilter: shouldCompress ? "blur(30px)" : "blur(0px)",
-              borderColor: shouldCompress ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0)",
-              boxShadow: shouldCompress ? "0 12px 32px rgba(0, 0, 0, 0.28)" : "0 0 0 rgba(0, 0, 0, 0)",
-              paddingTop: shouldCompress ? 10 : 16,
-              paddingBottom: shouldCompress ? 10 : 16,
-              y: shouldCompress ? 12 : 0,
-              duration: 0.45,
-              ease: "power3.out",
+        const duration = immediate ? 0 : 0.45;
+
+        gsap.to(innerRef.current, {
+          maxWidth: shouldCompress ? "1360px" : "1500px",
+          borderRadius: shouldCompress ? "9999px" : "0px",
+          backgroundColor: shouldCompress ? "rgba(25, 28, 32, 0.55)" : "rgba(0, 0, 0, 0)",
+          backdropFilter: shouldCompress ? "blur(30px)" : "blur(0px)",
+          borderColor: shouldCompress ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0)",
+          boxShadow: shouldCompress ? "0 12px 32px rgba(0, 0, 0, 0.28)" : "0 0 0 rgba(0, 0, 0, 0)",
+          paddingTop: shouldCompress ? 10 : 16,
+          paddingBottom: shouldCompress ? 10 : 16,
+          y: shouldCompress ? 12 : 0,
+          duration,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+
+        if (navListRef.current) {
+          gsap.to(navListRef.current, {
+            gap: shouldCompress ? "0.75rem" : "1.5rem",
+            duration,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+        }
+
+        if (contactRef.current) {
+          gsap.to(contactRef.current, {
+            backgroundColor: shouldCompress ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0.95)",
+            boxShadow: shouldCompress
+              ? "0 6px 22px rgba(255, 255, 255, 0.3)"
+              : "0 4px 16px rgba(255, 255, 255, 0.2)",
+            duration,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+        }
+
+        if (contactIconRef.current) {
+          if (shouldCompress) {
+            if (immediate) {
+              gsap.set(contactIconRef.current, { width: 16, marginRight: 8, y: 0, opacity: 1 });
+            } else {
+              gsap.fromTo(
+                contactIconRef.current,
+                { width: 16, marginRight: 8, y: -26, opacity: 0 },
+                { width: 16, marginRight: 8, y: 0, opacity: 1, duration: 0.6, ease: "bounce.out", overwrite: "auto" }
+              );
+            }
+          } else {
+            gsap.to(contactIconRef.current, {
+              width: 0,
+              marginRight: 0,
+              opacity: 0,
+              duration: immediate ? 0 : 0.25,
+              ease: "power2.in",
               overwrite: "auto",
             });
-            if (navListRef.current) {
-              gsap.to(navListRef.current, {
-                gap: shouldCompress ? "0.75rem" : "1.5rem",
-                duration: 0.45,
-                ease: "power3.out",
-                overwrite: "auto",
-              });
-            }
-            if (contactRef.current) {
-              gsap.to(contactRef.current, {
-                backgroundColor: shouldCompress ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0.95)",
-                boxShadow: shouldCompress
-                  ? "0 6px 22px rgba(255, 255, 255, 0.3)"
-                  : "0 4px 16px rgba(255, 255, 255, 0.2)",
-                duration: 0.45,
-                ease: "power3.out",
-                overwrite: "auto",
-              });
-            }
-            if (contactIconRef.current) {
-              if (shouldCompress) {
-                gsap.fromTo(
-                  contactIconRef.current,
-                  { width: 16, marginRight: 8, y: -26, opacity: 0 },
-                  { width: 16, marginRight: 8, y: 0, opacity: 1, duration: 0.6, ease: "bounce.out", overwrite: "auto" }
-                );
-              } else {
-                gsap.to(contactIconRef.current, {
-                  width: 0,
-                  marginRight: 0,
-                  opacity: 0,
-                  duration: 0.25,
-                  ease: "power2.in",
-                  overwrite: "auto",
-                });
-              }
-            }
           }
-        },
-      });
+        }
+      };
+
+      const handleScroll = () => {
+        applyHeaderState(window.scrollY > 24, false);
+      };
+
+      // Sync immediately on mount (handles refresh/back-button mid-page)
+      applyHeaderState(window.scrollY > 24, true);
+
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      window.addEventListener("resize", handleScroll, { passive: true });
+
+      return () => {
+        window.removeEventListener("scroll", handleScroll);
+        window.removeEventListener("resize", handleScroll);
+      };
     }, headerRef);
 
     return () => ctx.revert();
@@ -178,9 +191,9 @@ export default function Navbar() {
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
-            className="gsap-nav-brand no-underline text-white relative box-border flex items-center  group h-full"
+            className="gsap-nav-brand no-underline text-white relative box-border flex items-center gap-2 sm:gap-2.5 group h-full"
           >
-            <div className="w-9 h-9 sm:w-[55px] sm:h-[55px] rounded-full overflow-hidden shrink-0">
+            <div className="w-9 h-9 sm:w-[50px] sm:h-[50px] rounded-full overflow-hidden shrink-0">
               <Image
                 src={preciLogo}
                 alt="PRECI-MAC icon"
@@ -191,15 +204,17 @@ export default function Navbar() {
                 className="h-full w-full object-contain"
               />
             </div>
-            <Image
-              src={logoImg}
-              alt="PRECI-MAC Engineering Enterprises"
-              width={200}
-              height={48}
-              loading="eager"
-              unoptimized
-              className="h-[40px] sm:h-[45px] w-auto block object-contain"
-            />
+            <div
+              className="flex flex-col justify-center leading-none select-none"
+              style={{ fontFamily: "'Oswald', sans-serif" }}
+            >
+              <span className="text-[#E87817] font-semibold uppercase tracking-[0.04em] text-[20px] sm:text-[28px] leading-[0.95]">
+                PRECI-MAC
+              </span>
+              <span className="text-gray-200 font-medium tracking-[0.04em] text-[10px] sm:text-[13px] leading-[1.15] mt-[1px]">
+                Engineering Enterprises
+              </span>
+            </div>
           </Link>
         </div>
 

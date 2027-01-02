@@ -4,7 +4,8 @@ import { getPageMetadata } from "@/lib/meta";
 import { Activity } from "../../../server/models/Activity";
 import { ActivityIntro } from "../../../server/models/ActivityIntro";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return getPageMetadata("activities", {

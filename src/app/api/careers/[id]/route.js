@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { Career } from "../../../../../server/models/Career";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 function isValidId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -85,6 +86,7 @@ export async function PUT(request, { params }) {
     }
 
     revalidatePath("/career");
+    notifyContentUpdated("career");
 
     return NextResponse.json({
       success: true,
@@ -123,6 +125,7 @@ export async function DELETE(request, { params }) {
     }
 
     revalidatePath("/career");
+    notifyContentUpdated("career");
 
     return NextResponse.json({
       success: true,

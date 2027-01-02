@@ -372,7 +372,7 @@ export default function AdminAboutQualityPage() {
               </span>
             </div>
             <p className="text-[11px] text-gray-500 leading-snug -mt-2">
-              Main Oval: <span className="font-semibold text-[#15181D]">600 × 800 px</span> (3:4) &middot; Circles: <span className="font-semibold text-[#15181D]">500 × 500 px</span> (1:1) &middot; Max 500 KB – 1 MB
+              Main Oval: <span className="font-semibold text-[#15181D]">600 × 800 px</span> (3:4) &middot; Circles: <span className="font-semibold text-[#15181D]">500 × 500 px</span> (1:1) &middot; Max 500 KB
             </p>
 
             <div className="flex-1 flex items-center justify-center py-2">

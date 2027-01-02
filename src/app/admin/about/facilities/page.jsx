@@ -303,7 +303,7 @@ export default function AdminAboutFacilitiesPage() {
               </label>
             )}
             <p className="text-[11px] text-gray-500 mt-1.5">
-              Recommended: <span className="font-semibold text-[#15181D]">1200 × 600 px</span> (2:1 Landscape) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">1200 × 600 px</span> (2:1 Landscape) &middot; JPG / WebP &middot; Max 500 KB
             </p>
           </div>
         </div>

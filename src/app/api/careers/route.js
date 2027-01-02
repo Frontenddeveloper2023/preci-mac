@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { Career } from "../../../../server/models/Career";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 export async function GET() {
   try {
@@ -57,6 +58,7 @@ export async function POST(request) {
     });
 
     revalidatePath("/career");
+    notifyContentUpdated("career");
 
     return NextResponse.json(
       {

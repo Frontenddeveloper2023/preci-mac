@@ -227,7 +227,7 @@ export default function AdminHomeCustomersPage() {
             </p>
             <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
             <p className="text-[11px] text-gray-400 mt-1">
-              Recommended: <span className="font-semibold text-[#15181D]">300 × 120 px</span> (Transparent PNG / WebP) &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">300 × 120 px</span> (Transparent PNG / WebP) &middot; Max 500 KB
             </p>
           </div>
 

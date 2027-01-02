@@ -4,7 +4,8 @@ import { getPageMetadata } from "@/lib/meta";
 import { ProductIntro } from "../../../server/models/ProductIntro";
 import { Product } from "../../../server/models/Product";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return getPageMetadata("products", {

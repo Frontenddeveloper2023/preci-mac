@@ -148,7 +148,7 @@ export default function ProductModal({
               </label>
             )}
             <p className="text-[11px] text-gray-500 text-center mt-1.5 leading-snug">
-              Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">800 × 600 px</span> (4:3) or <span className="font-semibold text-[#15181D]">800 × 800 px</span> (1:1) &middot; Max 500 KB
             </p>
           </div>
 

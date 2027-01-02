@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { ActivityIntro } from "../../../../../server/models/ActivityIntro";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 export async function GET() {
   try {
@@ -60,6 +61,7 @@ export async function PUT(request) {
     );
 
     revalidatePath("/activities");
+    notifyContentUpdated("activities");
 
     return NextResponse.json({
       success: true,

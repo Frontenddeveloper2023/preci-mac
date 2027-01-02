@@ -248,7 +248,7 @@ export default function ActivityModal({
               </label>
             )}
             <p className="text-[11px] text-gray-500 mt-1.5">
-              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; JPG / WebP &middot; Max 500 KB – 1 MB
+              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; JPG / WebP &middot; Max 500 KB
             </p>
           </div>
 
@@ -328,7 +328,7 @@ export default function ActivityModal({
               </label>
             </div>
             <p className="text-[11px] text-gray-500 -mt-1.5">
-              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; Max 500 KB – 1 MB each
+              Recommended: <span className="font-semibold text-[#15181D]">900 × 600 px</span> (3:2 Landscape) &middot; Max 500 KB each
             </p>
 
             {formData.photos.length > 0 && (

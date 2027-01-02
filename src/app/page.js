@@ -11,7 +11,8 @@ import { HomeContent } from "../../server/models/HomeContent";
 import { Product } from "../../server/models/Product";
 import { Activity } from "../../server/models/Activity";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return getPageMetadata("home", {

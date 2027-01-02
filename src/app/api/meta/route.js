@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { MetaDetails } from "../../../../server/models/MetaDetails";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 const ALLOWED_PAGES = [
   "home",
@@ -63,6 +64,7 @@ export async function PUT(request) {
     ["/", "/about", "/our-team", "/our-product", "/activities", "/career", "/contact"].forEach(
       (route) => revalidatePath(route)
     );
+    notifyContentUpdated("meta");
 
     return NextResponse.json({
       success: true,

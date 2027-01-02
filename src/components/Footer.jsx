@@ -47,14 +47,22 @@ export default async function Footer() {
                 <img
                   src={withBasePath("/preci-logo.png")}
                   alt="PRECI-MAC Engineering Enterprises Logo"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <img
-                src={withBasePath("/images/logo4.png")}
-                alt="PRECI-MAC Engineering Enterprises"
-                className="h-10 sm:h-12 w-auto object-contain"
-              />
+              <div
+                className="flex flex-col justify-center leading-none select-none"
+                style={{ fontFamily: "'Oswald', sans-serif" }}
+              >
+                <span className="text-[#E87817] font-semibold uppercase tracking-[0.04em] text-[26px] sm:text-[30px] leading-[0.95]">
+                  PRECI-MAC
+                </span>
+                <span className="text-gray-200 font-medium tracking-[0.04em] text-[12px] sm:text-[14px] leading-[1.15] mt-[2px]">
+                  Engineering Enterprises
+                </span>
+              </div>
             </Link>
 
             {description && (

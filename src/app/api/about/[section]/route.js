@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { AboutContent } from "../../../../../server/models/AboutContent";
 import { cleanupRemovedUploadFiles } from "@/lib/serverUploads";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 const ALLOWED_SECTIONS = ["overview", "principles", "quality", "facilities"];
 
@@ -96,6 +97,7 @@ export async function PUT(request, { params }) {
     }
 
     revalidatePath("/about");
+    notifyContentUpdated(`about:${section}`);
 
     return NextResponse.json({
       success: true,

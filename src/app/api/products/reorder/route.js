@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/auth";
 import { Product } from "../../../../../server/models/Product";
+import { notifyContentUpdated } from "@/lib/liveUpdates";
 
 export async function PUT(request) {
   const auth = verifyAdminRequest(request);
@@ -40,6 +41,7 @@ export async function PUT(request) {
 
     revalidatePath("/");
     revalidatePath("/our-product");
+    notifyContentUpdated("products");
 
     return NextResponse.json({
       success: true,
